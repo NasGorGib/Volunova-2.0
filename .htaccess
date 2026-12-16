@@ -1,0 +1,18 @@
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Private source, configuration, test data, and generated documents.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:app|config|database|docs|tests|scripts|output|tmp)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:AGENTS\.md|README\.md)$ - [F,L,NC]
+
+# Compatibility for links used before pages and assets moved to public/.
+RewriteRule ^(volunova-(?:landing|login|register|home|kegiatan|kegiatan-detail|profile)\.html)$ public/$1 [L]
+RewriteRule ^(login|register|logout|check_session|profile|kegiatan|daftar-kegiatan|daftar_kegiatan|peran|tambah-kegiatan|ubah-kegiatan|hapus-kegiatan|kegiatan-saya|admin|admin-pengguna|kelola-akun|admin-monitoring|ajukan-publikasi|tinjau-publikasi|pendaftar-kegiatan|verifikasi-pendaftaran|kehadiran-kegiatan|verifikasi-kehadiran|riwayat-kegiatan|rekomendasi-kegiatan|sertifikat)\.php$ public/$1.php [L]
+RewriteRule ^assets/(volunova-[a-z-]+\.css)$ public/assets/css/$1 [L]
+RewriteRule ^assets/(volunova-[a-z-]+\.js)$ public/assets/js/$1 [L]
+RewriteRule ^assets/(.+)$ public/assets/$1 [L]
+# Relative font URLs when an older page still requests assets/*.css.
+RewriteRule ^fonts/(plus-jakarta-sans-latin-variable\.woff2)$ public/assets/fonts/$1 [L]

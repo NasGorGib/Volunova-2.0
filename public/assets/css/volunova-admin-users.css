@@ -1,0 +1,44 @@
+.users-filter { box-sizing: border-box; padding: 1.25rem; margin-block: 1.5rem; background: var(--green-soft); border: 1px solid var(--line); border-radius: 1rem; }
+.users-filter h2 { margin-block-start: 0; }
+.users-filter .field { max-inline-size: 36rem; }
+.users-filter .field input { box-sizing: border-box; font-size: max(1rem, 1em); }
+.users-filter fieldset { box-sizing: border-box; min-inline-size: 0; padding: 0; margin: 1rem 0; border: 0; }
+.users-filter legend { padding: 0; font-weight: 700; }
+.users-role-options { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.users-role-options > div { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
+.users-role-options input { margin: 0; flex: none; accent-color: var(--green); }
+.users-role-options label { display: flex; align-items: center; min-block-size: 3rem; cursor: pointer; }
+.users-filter #queryHelp, .users-note { color: var(--muted); font-size: .875rem; }
+.users-note { margin-block-start: 1rem; }
+.users-table-scroll { container-type: inline-size; max-inline-size: 100%; overflow: auto; max-block-size: min(42rem, 70vh); max-block-size: min(42rem, 70dvh); border: 1px solid var(--line); border-radius: .75rem; }
+.users-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
+.users-table caption { text-align: start; padding: 1rem; font-weight: 700; }
+.users-table :where(th, td) { padding: .8rem; text-align: start; border-block-end: 1px solid var(--line); vertical-align: top; }
+.users-table thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--green-soft); }
+.users-table tbody th { position: sticky; inset-inline-start: 0; background: #fff; z-index: 1; }
+.users-table .user-email { display: block; font-weight: 400; color: var(--muted); }
+.users-table td { white-space: nowrap; }
+.users-table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.users-pagination { margin-block: 1.5rem; }
+@container (max-width: 42rem) {
+  .users-table caption { display: block; }
+  .users-table, .users-table :where(tbody, tr, th, td) { display: block; }
+  .users-table thead { display: none; }
+  .users-table tbody tr { margin: 0 .75rem 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+  .users-table tbody th { inset-block-start: 0; background: var(--green-soft); overflow-wrap: anywhere; }
+  .users-table td { white-space: normal; overflow-wrap: anywhere; }
+  .users-table td::before { content: attr(data-label) ": "; font-weight: 700; }
+}
+.account-actions form { display: grid; gap: 1rem; }
+.account-actions .field { margin-block: 0; }
+.account-actions .field p { margin-block: .5rem 0; }
+.account-actions textarea { display: block; inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; font: inherit; font-size: max(1rem, 1em); padding: .75rem; border: 1px solid #767676; border-radius: .5rem; resize: vertical; }
+.account-actions textarea:focus-visible { outline: 3px solid #176b3b; outline-offset: 3px; }
+.account-actions textarea[aria-invalid="true"] { border-color: #a92525; }
+.account-actions .field label { display: block; margin-block-end: .35rem; font-weight: 700; }
+.account-confirm { display: flex; align-items: flex-start; gap: .75rem; }
+.account-confirm input { flex: 0 0 auto; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: .8rem; accent-color: #176b3b; }
+.account-confirm label { min-block-size: 48px; display: flex; align-items: center; overflow-wrap: anywhere; }
+.account-history { padding-inline-start: 1.5rem; }
+.account-history li { border-block-end: 1px solid #d4ddd5; padding-block: .5rem; }
+.account-reason { white-space: pre-wrap; overflow-wrap: anywhere; }

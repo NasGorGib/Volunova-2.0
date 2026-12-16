@@ -1,0 +1,9 @@
+.attendance-options { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.attendance-options legend { margin-block-end: .5rem; font-weight: 700; }
+.attendance-option { display: flex; align-items: center; gap: .75rem; }
+.attendance-option input[type="radio"] { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; accent-color: var(--green); flex-shrink: 0; }
+.attendance-option label { display: flex; align-items: center; min-block-size: 3rem; flex: 1; padding-block: .5rem; cursor: pointer; }
+.attendance-option input[aria-invalid="true"] { outline: 2px solid var(--danger); outline-offset: 2px; }
+.attendance-option input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.attendance-history { padding-inline-start: 1.5rem; }
+.attendance-history li + li { margin-block-start: .75rem; }

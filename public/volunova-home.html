@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOLUNOVA | Beranda</title>
+<link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/volunova-base.css">
+<link rel="stylesheet" href="assets/css/volunova-app.css">
+<script src="assets/js/volunova-app.js" defer></script>
+<script src="assets/js/volunova-home.js" defer></script>
+</head>
+<body class="app-page pending">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <noscript><p class="noscript">Aktifkan JavaScript untuk menggunakan halaman akun Volunova. <a href="volunova-landing.html">Kembali ke beranda publik</a>.</p></noscript>
+  <main class="main">
+    <div class="container">
+      <p class="eyebrow">Beranda</p>
+      <h1 id="main-content" tabindex="-1">Selamat datang, <span id="userName"></span></h1>
+      <p id="accountRole" class="badge"></p>
+      <p class="lead">Pilih menu di bawah ini, atau gunakan menu di samping untuk berpindah halaman.</p>
+
+      <section id="organizerWelcome" class="card" aria-labelledby="organizerTitle" hidden>
+        <h2 id="organizerTitle">Ruang Organizer</h2>
+        <p>Buat kegiatan baru sebagai draft dan lihat kegiatan milik akun Anda. Draft belum tampil untuk Volunteer.</p>
+        <p>Ajukan publikasi dari detail kegiatan untuk ditinjau Admin. Verifikasi pendaftar belum tersedia.</p>
+        <div class="actions"><a class="btn btn-green" href="tambah-kegiatan.php">Tambah Kegiatan</a><a class="btn btn-outline" href="kegiatan-saya.php">Kegiatan Saya</a></div>
+      </section>
+
+      <section class="card menu-card" aria-labelledby="menuKegiatan">
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <div class="body">
+          <h2 id="menuKegiatan">Daftar Kegiatan</h2>
+          <p>Lihat kegiatan volunteering yang tersedia dan buka detail tiap kegiatan.</p>
+          <a class="btn btn-green" href="volunova-kegiatan.html">Buka Daftar Kegiatan</a>
+        </div>
+      </section>
+      <section class="card" id="volunteerRecommendations" aria-labelledby="recommendationTitle" hidden>
+        <h2 id="recommendationTitle">Rekomendasi Kegiatan</h2>
+        <p>Temukan kegiatan berdasarkan domisili dan kategori dari riwayat Hadir Anda.</p>
+        <a class="btn btn-green" href="rekomendasi-kegiatan.php">Temukan rekomendasi</a>
+      </section>
+    </div>
+  </main>
+
+</body>
+</html>
