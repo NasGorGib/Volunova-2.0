@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profil | VOLUNOVA</title>
+<link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/volunova-base.css">
+<link rel="stylesheet" href="assets/css/volunova-app.css">
+<script src="assets/js/volunova-app.js" defer></script>
+<script src="assets/js/volunova-profile.js" defer></script>
+</head>
+<body class="app-page pending">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <noscript><p class="noscript">Aktifkan JavaScript untuk menggunakan halaman akun Volunova. <a href="volunova-landing.html">Kembali ke beranda publik</a>.</p></noscript>
+  <main class="main">
+    <div class="container">
+      <p class="crumb"><a href="volunova-home.html">Beranda</a> &rsaquo; Profil</p>
+      <h1 id="main-content" tabindex="-1">Profil</h1>
+      <p class="lead">Lengkapi data dirimu. Profil yang lengkap dibutuhkan untuk mendaftar kegiatan.</p>
+
+      <div id="notice" class="alert" role="status" aria-atomic="true" hidden></div>
+
+      <section class="card profile-head" aria-label="Ringkasan akun">
+        <div class="avatar" id="avatar" aria-hidden="true">?</div>
+        <div>
+          <h2 id="pName"></h2>
+          <p id="pEmail" class="muted"></p>
+          <div class="chips" id="badges"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="ttlInfo">
+        <div class="card-head">
+          <h2 id="ttlInfo">Informasi Pribadi</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="editBtn">Ubah</button>
+        </div>
+        <p class="empty" id="empty" hidden>Data profil belum diisi.</p>
+        <dl class="rows" id="view"></dl>
+        <form id="form" action="profile.php" method="post" novalidate hidden>
+          <p class="required-note">Semua kolom wajib diisi.</p>
+          <div id="fields"></div>
+          <div class="actions">
+            <button type="submit" class="btn btn-green" id="saveBtn">Simpan</button>
+            <button type="button" class="btn btn-outline" id="cancelBtn">Batal</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="ttlAkun">
+        <div class="card-head"><h2 id="ttlAkun">Informasi Akun</h2></div>
+        <dl class="rows">
+          <div class="row"><dt>Email</dt><dd id="accEmail"></dd></div>
+          <div class="row"><dt>Username</dt><dd id="accUser"></dd></div>
+        </dl>
+      </section>
+
+    </div>
+  </main>
+
+</body>
+</html>

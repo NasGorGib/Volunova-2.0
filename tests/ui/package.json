@@ -1,0 +1,26 @@
+{
+  "name": "volunova-ui-audit",
+  "private": true,
+  "scripts": {
+    "audit": "node audit.cjs after",
+    "registration": "node registration.cjs",
+    "roles": "node roles.cjs",
+    "organizer": "node organizer.cjs",
+    "publication": "node publication.cjs",
+    "review": "node registration-review.cjs",
+    "attendance": "node attendance.cjs",
+    "history": "node history.cjs",
+    "awards": "node awards.cjs",
+    "search": "node search.cjs",
+    "management": "node management.cjs",
+    "users": "node admin-users.cjs",
+    "monitoring": "node monitoring.cjs",
+    "categories": "node categories.cjs",
+    "accounts": "node account-management.cjs",
+    "sidebar": "node sidebar.cjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOLUNOVA | Daftar Kegiatan</title>
+<link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/volunova-base.css">
+<link rel="stylesheet" href="assets/css/volunova-app.css">
+<link rel="stylesheet" href="assets/css/volunova-kegiatan.css">
+<script src="assets/js/volunova-app.js" defer></script>
+<script src="assets/js/volunova-activity-search.js" defer></script>
+<script src="assets/js/volunova-kegiatan.js" defer></script>
+</head>
+<body class="app-page pending">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <p class="catalogue-fallback"><a href="daftar-kegiatan.php">Gunakan pencarian versi sederhana</a> jika halaman belum terbuka atau JavaScript tidak tersedia.</p>
+  <main class="main">
+    <div class="container">
+      <p class="crumb"><a href="volunova-home.html">Beranda</a> &rsaquo; Daftar Kegiatan</p>
+      <h1 id="main-content" tabindex="-1">Daftar Kegiatan</h1>
+      <p class="lead">Kegiatan volunteering yang tersedia untuk kamu.</p>
+      <search aria-label="Cari dan filter kegiatan">
+        <form id="activityFilters" action="daftar-kegiatan.php" method="get" class="activity-filters" aria-labelledby="filterHeading">
+          <h2 id="filterHeading">Temukan kegiatan</h2>
+          <div class="field"><label for="category">Kategori kegiatan</label>
+            <select id="category" name="category" aria-describedby="categoryError">
+              <option value="all">Semua kategori</option><option value="uncategorized">Belum dikategorikan</option>
+              <option value="environment">Lingkungan</option><option value="education">Pendidikan</option><option value="health">Kesehatan</option>
+              <option value="humanitarian">Sosial dan Kemanusiaan</option><option value="community">Pengembangan Komunitas</option><option value="other">Lainnya</option>
+            </select><p id="categoryError" class="filter-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="q">Kata kunci</label>
+            <input id="q" name="q" type="search" maxlength="100" enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="keywordHelp qError">
+            <p id="keywordHelp" class="filter-help">Cari pada judul, ringkasan, atau nama Organizer. Maksimal 100 karakter.</p>
+            <p id="qError" class="filter-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="lokasi">Lokasi</label>
+            <input id="lokasi" name="lokasi" type="text" maxlength="255" placeholder="Contoh: Bandung" aria-describedby="lokasiError">
+            <p id="lokasiError" class="filter-error" hidden></p>
+          </div>
+          <fieldset>
+            <legend>Tanggal mulai kegiatan (WIB)</legend>
+            <p id="dateHelp" class="filter-help">Isi salah satu atau kedua tanggal. Tanggal sampai mencakup seluruh hari.</p>
+            <div class="field">
+              <label for="tanggal_dari">Dari tanggal</label>
+              <input id="tanggal_dari" name="tanggal_dari" type="date" min="1000-01-01" max="9999-12-31" aria-describedby="dateHelp tanggal_dariError">
+              <p id="tanggal_dariError" class="filter-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="tanggal_sampai">Sampai tanggal</label>
+              <input id="tanggal_sampai" name="tanggal_sampai" type="date" min="1000-01-01" max="9999-12-31" aria-describedby="dateHelp tanggal_sampaiError">
+              <p id="tanggal_sampaiError" class="filter-error" hidden></p>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button type="submit" class="btn btn-green">Cari kegiatan</button>
+            <button type="button" class="btn btn-outline" id="resetFilters">Atur ulang filter</button>
+          </div>
+        </form>
+      </search>
+      <h2 id="resultsHeading" tabindex="-1">Hasil kegiatan</h2>
+      <p id="activityFeedback" role="status" aria-atomic="true">Memuat daftar kegiatan...</p>
+      <ul id="list" class="activity-list" role="list"></ul>
+      <button type="button" class="btn btn-outline" id="retryActivities" hidden>Coba muat ulang</button>
+    </div>
+  </main>
+
+</body>
+</html>

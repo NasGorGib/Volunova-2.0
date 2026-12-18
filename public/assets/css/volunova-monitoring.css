@@ -1,0 +1,32 @@
+.monitor-filter { box-sizing: border-box; padding: 1.25rem; margin-block: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--green-soft); }
+.monitor-filter h2 { margin-block-start: 0; }
+.monitor-filter .field { max-inline-size: 36rem; }
+.monitor-filter input:not([type="radio"]) { box-sizing: border-box; font-size: max(1rem, 1em); }
+.monitor-filter fieldset { box-sizing: border-box; min-inline-size: 0; padding: 0; margin: 1rem 0; border: 0; }
+.monitor-filter legend { padding: 0; font-weight: 700; }
+.monitor-options { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.monitor-options > div { display: flex; align-items: center; min-inline-size: 0; gap: .5rem; }
+.monitor-options input { margin: 0; flex: none; accent-color: var(--green); }
+.monitor-options label { display: flex; align-items: center; min-block-size: 3rem; cursor: pointer; }
+.monitor-help,.monitor-note,.monitor-subtext { color: var(--muted); font-size: .875rem; }
+.monitor-help { margin-block: .35rem 1rem; }
+.monitor-note a { color: var(--green); text-decoration: underline; }
+.monitor-subtext { display: block; font-weight: 400; }
+.monitor-table-scroll { container-type: inline-size; max-inline-size: 100%; overflow: auto; max-block-size: min(42rem,70vh); max-block-size: min(42rem,70dvh); border: 1px solid var(--line); border-radius: .75rem; }
+.monitor-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
+.monitor-table caption { padding: 1rem; text-align: start; font-weight: 700; }
+.monitor-table :where(th,td) { padding: .8rem; text-align: start; border-block-end: 1px solid var(--line); vertical-align: top; }
+.monitor-table thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--green-soft); }
+.monitor-table tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; min-inline-size: 12rem; }
+.monitor-table td { white-space: nowrap; }
+.monitor-table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.monitor-pagination { margin-block: 1.5rem; }
+@container (max-width: 42rem) {
+  .monitor-table caption { display: block; }
+  .monitor-table,.monitor-table :where(tbody,tr,th,td) { display: block; }
+  .monitor-table thead { display: none; }
+  .monitor-table tbody tr { margin: 0 .75rem 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+  .monitor-table tbody th { inset-block-start: 0; min-inline-size: 0; background: var(--green-soft); overflow-wrap: anywhere; }
+  .monitor-table td { white-space: normal; overflow-wrap: anywhere; }
+  .monitor-table td::before { content: attr(data-label) ": "; font-weight: 700; }
+}

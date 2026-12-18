@@ -1,0 +1,17 @@
+.role-notice { padding: 1rem; border-inline-start: .25rem solid var(--green); background: var(--green-soft); }
+.role-choices { border: 0; padding: 0; margin: 1.5rem 0; min-inline-size: 0; }
+.role-choices legend { padding: 0; margin-block-end: .75rem; font-weight: 700; }
+.role-choice { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: .75rem; align-items: start; margin-block-end: .75rem; }
+.role-choice input[type="radio"] { accent-color: var(--green); inline-size: 1.25rem; block-size: 1.25rem; min-block-size: 1.25rem; margin: 1.1rem 0 0; }
+.role-choice label { padding: .75rem 1rem; min-block-size: 3rem; border: 2px solid var(--input-line); border-radius: .75rem; cursor: pointer; }
+.role-choice strong, .role-choice span { display: block; }
+.role-choice span { margin-block-start: .25rem; color: var(--muted); font-size: .9rem; }
+.role-choice input:checked + label { border-color: var(--green); background: var(--green-soft); }
+.role-choice input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 3px; }
+.role-choices:disabled label { cursor: progress; }
+#roleError { margin-block: 1rem; }
+@media (forced-colors: active) {
+  .role-choice input:checked + label { border-color: Highlight; }
+  .role-choice input:focus-visible + label { outline-color: Highlight; }
+}
+.role-logout button { min-block-size: 3rem; padding: .5rem 1rem; font: inherit; color: var(--green-dark); background: transparent; border: 1px solid currentColor; border-radius: .625rem; cursor: pointer; }

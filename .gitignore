@@ -1,0 +1,9 @@
+node_modules/
+tmp/
+output/
+.vscode/
+.env
+.env.*
+!.env.example
+config/*.local.php
+*.log

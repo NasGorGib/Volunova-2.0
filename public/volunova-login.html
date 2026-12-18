@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOLUNOVA | Masuk</title>
+<link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/volunova-base.css">
+<link rel="stylesheet" href="assets/css/volunova-auth.css">
+<script src="assets/js/volunova-auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <div class="side left" aria-hidden="true"></div>
+  <div class="side right" aria-hidden="true"></div>
+  <main class="auth-card">
+    <a class="brand" href="volunova-landing.html" aria-label="VOLUNOVA beranda">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="18" fill="#1f8a4c"/>
+        <path d="M10 12l8 14 8-14" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>VOLUNOVA</span>
+    </a>
+
+    <h1>Masuk ke akun</h1>
+    <p class="sub">Masukkan username atau email dan kata sandi Anda.</p>
+
+    <p class="required-note">Username/email dan kata sandi wajib diisi.</p>
+    <form id="loginForm" action="login.php" method="post" novalidate>
+      <div class="field">
+        <label for="login">Username atau email</label>
+        <input type="text" id="login" autocorrect="off" autocapitalize="none" spellcheck="false" name="login" autocomplete="username" placeholder="Masukkan username atau email" required aria-describedby="loginError">
+        <p class="error" id="loginError"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Kata sandi</label>
+        <div class="input-wrap">
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required aria-describedby="passwordError" minlength="8">
+          <button type="button" class="toggle" id="toggle" aria-controls="password" aria-pressed="false" aria-label="Tampilkan kata sandi">Tampilkan</button>
+        </div>
+        <p class="error" id="passwordError"></p>
+      </div>
+
+      <div class="row">
+        <label for="remember"><input type="checkbox" id="remember" name="remember"> Ingat saya</label>
+        <a href="#">Lupa kata sandi?</a>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">Masuk</button>
+      <p class="status" id="status" role="status" aria-atomic="true"></p>
+    </form>
+    <p class="foot">Belum punya akun? <a href="volunova-register.html">Daftar</a></p>
+    <noscript><p class="noscript">Aktifkan JavaScript untuk menggunakan formulir masuk Volunova.</p></noscript>
+  </main>
+</body>
+</html>
