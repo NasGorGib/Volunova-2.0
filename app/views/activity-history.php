@@ -9,10 +9,10 @@ $labels = ['all' => 'Semua', 'present' => 'Hadir', 'absent' => 'Tidak hadir', 'u
   <title>Riwayat Kegiatan | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
   <link rel="stylesheet" href="assets/css/volunova-history.css">
-  <script src="assets/js/volunova-app.js" defer></script>
+  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
   <script src="assets/js/volunova-activity-search.js" defer></script>
 </head>
 <body class="app-page">
@@ -42,7 +42,7 @@ $labels = ['all' => 'Semua', 'present' => 'Hadir', 'absent' => 'Tidak hadir', 'u
       <p><?= $result['total'] ?> kegiatan pada filter ini. Halaman <?= $result['page'] ?> dari <?= $result['pages'] ?>.</p>
       <?php if (!$result['activities']): ?>
         <p class="note"><?= $result['stats']['total'] === 0 ? 'Belum ada riwayat kegiatan.' : 'Tidak ada riwayat dengan status kehadiran ini.' ?></p>
-        <a class="btn btn-outline" href="<?= $result['stats']['total'] === 0 ? 'volunova-kegiatan.html' : 'riwayat-kegiatan.php' ?>"><?= $result['stats']['total'] === 0 ? 'Lihat kegiatan tersedia' : 'Tampilkan semua riwayat' ?></a>
+        <?php if ($result['stats']['total'] > 0): ?><a class="btn btn-outline" href="riwayat-kegiatan.php">Tampilkan semua riwayat</a><?php endif; ?>
       <?php endif; ?>
       <ul class="activity-list" role="list"><?php foreach ($result['activities'] as $activity): ?><li><article class="card">
         <h2><?= escapeHtml($activity['judul']) ?></h2>

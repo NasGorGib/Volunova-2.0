@@ -17,7 +17,12 @@
     "monitoring": "node monitoring.cjs",
     "categories": "node categories.cjs",
     "accounts": "node account-management.cjs",
-    "sidebar": "node sidebar.cjs"
+    "sidebar": "node sidebar.cjs",
+    "notifications": "node notifications.cjs",
+    "home": "node volunteer-home.cjs",
+    "organizer-home": "node organizer-home.cjs",
+    "verification": "node ktm-verification.cjs",
+    "activity-status": "node activity-status.cjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

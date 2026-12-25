@@ -6,28 +6,75 @@
 <title>VOLUNOVA | Beranda</title>
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/volunova-base.css">
-<link rel="stylesheet" href="assets/css/volunova-app.css">
-<script src="assets/js/volunova-app.js" defer></script>
-<script src="assets/js/volunova-home.js" defer></script>
+<link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+<link rel="stylesheet" href="assets/css/volunova-home.css?v=20261225-volunteer-nav">
+<link rel="stylesheet" href="assets/css/volunova-kegiatan.css">
+<script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+<script src="assets/js/volunova-activity-search.js" defer></script>
+<script src="assets/js/volunova-organizer-home.js?v=20261225-volunteer-nav" defer></script>
+<script src="assets/js/volunova-home.js?v=20261225-volunteer-nav" defer></script>
 </head>
 <body class="app-page pending">
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
-  <noscript><p class="noscript">Aktifkan JavaScript untuk menggunakan halaman akun Volunova. <a href="volunova-landing.html">Kembali ke beranda publik</a>.</p></noscript>
+  <noscript><p class="noscript">Aktifkan JavaScript untuk menggunakan beranda akun. Anda juga dapat <a href="daftar-kegiatan.php">membuka daftar kegiatan versi sederhana</a>. Organizer dapat membuka <a href="kegiatan-saya.php">Kegiatan Saya</a>.</p></noscript>
   <main class="main">
     <div class="container">
-      <p class="eyebrow">Beranda</p>
-      <h1 id="main-content" tabindex="-1">Selamat datang, <span id="userName"></span></h1>
-      <p id="accountRole" class="badge"></p>
-      <p class="lead">Pilih menu di bawah ini, atau gunakan menu di samping untuk berpindah halaman.</p>
+      <div class="home-welcome">
+        <section class="home-greeting" aria-labelledby="main-content">
+          <p class="eyebrow" id="homeEyebrow">Beranda</p>
+          <h1 id="main-content" tabindex="-1"><span id="homeWelcomeText">Selamat datang, </span><span id="userName"></span></h1>
+          <p id="accountRole" class="badge"></p>
+          <p class="home-tagline" id="volunteerTagline" hidden>Langkah kecilmu, dampak yang berarti.</p>
+          <p class="lead" id="homeLead">Pilih menu di bawah ini, atau gunakan menu di samping untuk berpindah halaman.</p>
+          <div id="organizerWelcome" hidden><a class="btn btn-green" href="tambah-kegiatan.php">Tambah Kegiatan</a><p class="organizer-draft-note">Kegiatan baru disimpan sebagai draft. Ajukan publikasi agar dapat ditinjau Admin.</p></div>
+        </section>
+        <aside class="home-summary" id="volunteerSummary" aria-labelledby="homeSummaryTitle" hidden>
+          <h2 id="homeSummaryTitle">Jelajahi kegiatan</h2>
+          <p class="home-total"><strong id="homeActivityTotal">—</strong><span>kegiatan mendatang</span></p>
+          <p>Temukan kesempatan untuk ikut berkontribusi. Periksa jadwal dan kuota sebelum mendaftar.</p>
+          <a class="btn btn-green" href="volunova-kegiatan.html">Lihat semua kegiatan</a>
+        </aside>
+      </div>
 
-      <section id="organizerWelcome" class="card" aria-labelledby="organizerTitle" hidden>
-        <h2 id="organizerTitle">Ruang Organizer</h2>
-        <p>Buat kegiatan baru sebagai draft dan lihat kegiatan milik akun Anda. Draft belum tampil untuk Volunteer.</p>
-        <p>Ajukan publikasi dari detail kegiatan untuk ditinjau Admin. Verifikasi pendaftar belum tersedia.</p>
-        <div class="actions"><a class="btn btn-green" href="tambah-kegiatan.php">Tambah Kegiatan</a><a class="btn btn-outline" href="kegiatan-saya.php">Kegiatan Saya</a></div>
+      <section id="volunteerActivities" aria-labelledby="homeActivitiesTitle" hidden>
+        <div class="home-search-panel">
+          <div><h2>Temukan kegiatan</h2><p>Cari judul, Organizer, kategori, lokasi, atau tanggal melalui pencarian.</p></div>
+          <search aria-label="Cari dan filter kegiatan">
+            <form id="homeActivityFilters" class="activity-filters" action="daftar-kegiatan.php" method="get" aria-labelledby="homeFilterHeading">
+              <h2 id="homeFilterHeading">Cari kegiatan</h2>
+              <div class="field"><label for="homeCategory">Kategori kegiatan</label>
+                <select id="homeCategory" name="category"><option value="all">Semua kategori</option><option value="uncategorized">Belum dikategorikan</option><option value="environment">Lingkungan</option><option value="education">Pendidikan</option><option value="health">Kesehatan</option><option value="humanitarian">Sosial dan Kemanusiaan</option><option value="community">Pengembangan Komunitas</option><option value="other">Lainnya</option></select>
+              </div>
+              <div class="field"><label for="homeKeyword">Kata kunci</label><input id="homeKeyword" name="q" type="search" maxlength="100" enterkeyhint="search" aria-describedby="homeKeywordHelp"><p id="homeKeywordHelp" class="filter-help">Cari pada judul, ringkasan, atau nama Organizer. Maksimal 100 karakter.</p></div>
+              <div class="field"><label for="homeLocation">Lokasi</label><input id="homeLocation" name="lokasi" type="text" maxlength="255" placeholder="Contoh: Bandung"></div>
+              <fieldset><legend>Tanggal mulai kegiatan (WIB)</legend>
+                <div class="field"><label for="homeDateFrom">Dari tanggal</label><input id="homeDateFrom" name="tanggal_dari" type="date" min="1000-01-01" max="9999-12-31"></div>
+                <div class="field"><label for="homeDateTo">Sampai tanggal</label><input id="homeDateTo" name="tanggal_sampai" type="date" min="1000-01-01" max="9999-12-31"></div>
+              </fieldset>
+              <p id="homeFilterMessage" class="filter-error" role="status"></p>
+              <div class="actions"><button class="btn btn-green" type="submit">Tampilkan hasil</button><button class="btn btn-outline" type="reset">Atur ulang filter</button></div>
+            </form>
+          </search>
+        </div>
+        <div class="home-section-heading"><div><p class="eyebrow">Kesempatan berkontribusi</p><h2 id="homeActivitiesTitle" tabindex="-1">Kegiatan terdekat</h2></div><a class="home-all-link" href="volunova-kegiatan.html">Lihat semua kegiatan</a></div>
+        <p class="home-quota-note">Kuota terpakai mencakup pengajuan menunggu verifikasi dan yang diterima.</p>
+        <p id="homeActivityFeedback" role="status" aria-atomic="true">Memuat kegiatan mendatang...</p>
+        <ul id="homeActivityList" class="home-activity-list" role="list"></ul>
+        <button type="button" class="btn btn-outline" id="retryHomeActivities" hidden>Coba muat ulang</button>
       </section>
 
-      <section class="card menu-card" aria-labelledby="menuKegiatan">
+      <section id="organizerActivities" class="organizer-overview" aria-labelledby="organizerActivitiesTitle" hidden>
+        <div class="home-section-heading"><h2 id="organizerActivitiesTitle" tabindex="-1">Kegiatan yang sudah dibuat</h2><p class="organizer-total"><strong id="organizerActivityTotal">—</strong> kegiatan</p></div>
+        <form id="organizerFilters" class="organizer-filter-buttons" action="volunova-home.html" method="get" aria-label="Filter status publikasi">
+          <button type="submit" name="filter" value="all" aria-pressed="true">Semua</button><button type="submit" name="filter" value="draft" aria-pressed="false">Draft</button><button type="submit" name="filter" value="pending" aria-pressed="false">Menunggu Admin</button><button type="submit" name="filter" value="approved" aria-pressed="false">Disetujui</button><button type="submit" name="filter" value="rejected" aria-pressed="false">Ditolak</button>
+        </form>
+        <p id="organizerActivityFeedback" role="status" aria-atomic="true">Memuat kegiatan Anda...</p>
+        <ul id="organizerActivityList" class="home-activity-list" role="list"></ul>
+        <button class="btn btn-outline" type="button" id="retryOrganizerActivities" hidden>Coba muat ulang</button><a class="home-all-link" id="resetOrganizerFilter" href="volunova-home.html" hidden>Atur ulang filter</a>
+        <a class="home-all-link" href="kegiatan-saya.php">Lihat semua kegiatan saya</a>
+      </section>
+
+      <section id="catalogueShortcut" class="card menu-card" aria-labelledby="menuKegiatan">
         <div class="icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
         </div>
@@ -36,11 +83,6 @@
           <p>Lihat kegiatan volunteering yang tersedia dan buka detail tiap kegiatan.</p>
           <a class="btn btn-green" href="volunova-kegiatan.html">Buka Daftar Kegiatan</a>
         </div>
-      </section>
-      <section class="card" id="volunteerRecommendations" aria-labelledby="recommendationTitle" hidden>
-        <h2 id="recommendationTitle">Rekomendasi Kegiatan</h2>
-        <p>Temukan kegiatan berdasarkan domisili dan kategori dari riwayat Hadir Anda.</p>
-        <a class="btn btn-green" href="rekomendasi-kegiatan.php">Temukan rekomendasi</a>
       </section>
     </div>
   </main>

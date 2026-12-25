@@ -29,9 +29,18 @@ function validate(v) {
 
 Volunova.init({
   active: 'profile',
-  onReady: function () {
+  allowAdmin: true,
+  onReady: function (session) {
     var el = Volunova.el, $ = function (id) { return document.getElementById(id); };
     var form = $('form'), fields = $('fields'), notice = $('notice'), state = { profile: null, account: {} };
+    var photoUrl = session.display && session.display.photoUrl;
+    $('verificationCard').hidden = Volunova.role() === 'admin';
+    $('photoToken').value = Volunova.csrfToken();
+    if (Volunova.role() === 'admin') {
+      $('personalProfileCard').hidden = true;
+      document.querySelector('.lead').textContent = 'Kelola foto profil dan periksa informasi akun Anda.';
+      document.querySelector('.crumb a').href = 'admin.php';
+    }
 
     // bangun kolom form sekali
     FIELDS.forEach(function (f) {
@@ -64,11 +73,14 @@ Volunova.init({
       $('pName').textContent = name;
       $('pEmail').textContent = state.account.email || '';
       $('avatar').textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || '?';
+      var displayedPhoto = previewUrl || photoUrl;
+      if (displayedPhoto) { var photo = el('img'); photo.src = displayedPhoto; photo.alt = ''; photo.width = 80; photo.height = 80; $('avatar').replaceChildren(photo); }
       $('accEmail').textContent = state.account.email || '';
       $('accUser').textContent = state.account.username || '';
       var b = $('badges'); b.textContent = '';
       var verified = state.account.verification_status === 'verified';
-      [[p ? 'Profil lengkap' : 'Profil belum lengkap', p ? 'ok' : 'warn'], [verified ? 'Terverifikasi' : 'Belum terverifikasi', verified ? 'ok' : ''], [Volunova.role() === 'organizer' ? 'Organizer' : 'Volunteer', 'ok']].forEach(function (x) {
+      var badges = Volunova.role() === 'admin' ? [['Admin', 'ok']] : [[p ? 'Profil lengkap' : 'Profil belum lengkap', p ? 'ok' : 'warn'], [verified ? 'Terverifikasi' : 'Belum terverifikasi', verified ? 'ok' : ''], [Volunova.role() === 'organizer' ? 'Organizer' : 'Volunteer', 'ok']];
+      badges.forEach(function (x) {
         b.appendChild(el('span', 'badge ' + x[1], x[0]));
       });
     }
@@ -92,6 +104,7 @@ Volunova.init({
     }
     function render() {
       renderHead(); renderView();
+      if (Volunova.role() === 'admin') { showNotice(''); closeForm(); return; }
       showNotice(state.profile ? '' : 'Profil Anda belum lengkap. Isi semua kolom di bawah ini lalu tekan Simpan.');
       if (state.profile) closeForm(); else openForm();
     }
@@ -130,12 +143,66 @@ Volunova.init({
         .then(function () { form.removeAttribute('aria-busy'); btn.disabled = false; btn.textContent = 'Simpan'; });
     });
 
+    var previewUrl;
+    function clearPhotoSelection() {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null; $('photoSelection').hidden = true; $('photoFilename').textContent = '';
+      renderHead();
+    }
+    $('photoInput').addEventListener('change', function () {
+      this.setCustomValidity('');
+      clearPhotoSelection(); $('photoMessage').textContent = ''; $('photoInput').removeAttribute('aria-invalid');
+      var file = this.files[0];
+      if (!file) return;
+      if (file.size > 2097152 || (file.type && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) {
+        $('photoMessage').textContent = 'Pilih foto JPG, PNG, atau WebP maksimal 2 MB.';
+        this.value = ''; this.setAttribute('aria-invalid', 'true'); return;
+      }
+      previewUrl = URL.createObjectURL(file); renderHead(); $('photoFilename').textContent = file.name; $('photoSelection').hidden = false;
+      $('photoMessage').textContent = 'Pratinjau foto ditampilkan. Tekan Simpan foto untuk menyimpan, atau Batal memilih foto.';
+    });
+    $('photoInput').addEventListener('invalid', function () {
+      this.setCustomValidity('Pilih foto profil terlebih dahulu.');
+      this.setAttribute('aria-invalid', 'true'); $('photoMessage').textContent = 'Pilih foto profil terlebih dahulu.';
+    });
+    $('cancelPhotoBtn').addEventListener('click', function () {
+      $('photoInput').value = ''; $('photoInput').setCustomValidity(''); clearPhotoSelection(); $('photoInput').removeAttribute('aria-invalid'); $('photoMessage').textContent = ''; $('photoInput').focus();
+    });
+    $('photoForm').addEventListener('submit', async function (event) {
+      event.preventDefault(); var button = $('savePhotoBtn');
+      if (button.disabled) return;
+      var selectedPhoto = $('photoInput').files[0];
+      if (!selectedPhoto || selectedPhoto.size > 2097152 || (selectedPhoto.type && !['image/jpeg', 'image/png', 'image/webp'].includes(selectedPhoto.type))) {
+        $('photoMessage').textContent = 'Pilih foto JPG, PNG, atau WebP maksimal 2 MB.';
+        $('photoInput').setAttribute('aria-invalid', 'true'); $('photoInput').focus(); return;
+      }
+      var uploadFailed = false;
+      var photoData = new FormData($('photoForm'));
+      button.disabled = true; $('photoInput').disabled = true; $('cancelPhotoBtn').disabled = true;
+      $('photoForm').setAttribute('aria-busy', 'true'); $('photoMessage').textContent = 'Menyimpan foto...';
+      try {
+        var response = await fetch('foto-profil.php', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-Token': Volunova.csrfToken() }, body: photoData });
+        if (response.status === 401) { window.location.replace('volunova-login.html'); return; }
+        var data;
+        try { data = await response.json(); } catch (error) { throw new Error('Respons server tidak dapat dibaca. Silakan coba lagi.'); }
+        if (!response.ok || !data.ok) throw new Error(data.message || 'Foto belum dapat disimpan.');
+        photoUrl = data.photoUrl; $('photoInput').value = ''; clearPhotoSelection();
+        $('photoMessage').textContent = data.message; $('photoInput').removeAttribute('aria-invalid');
+        await Volunova.refreshAccountHeader();
+      } catch (error) { uploadFailed = true; $('photoMessage').textContent = error.message || 'Tidak dapat terhubung ke server.'; $('photoInput').setAttribute('aria-invalid', 'true'); }
+      finally {
+        button.disabled = false; $('photoInput').disabled = false; $('cancelPhotoBtn').disabled = false; $('photoForm').removeAttribute('aria-busy');
+        if (uploadFailed || !previewUrl) $('photoInput').focus();
+      }
+    });
+    window.addEventListener('pagehide', clearPhotoSelection);
+
     // muat data profil
     fetch('profile.php', { credentials: 'same-origin' })
       .then(function (r) { if (r.status === 401) window.location.replace('volunova-login.html'); return r.json(); })
       .then(function (d) {
         if (!d || !d.ok) { showNotice((d && d.message) || 'Gagal memuat profil.'); return; }
-        state.account = d.account || {}; state.profile = d.profile || null; render();
+        state.account = d.account || {}; state.profile = d.profile || null; photoUrl = state.account.photoUrl || photoUrl; render();
       }, function () { showNotice('Tidak dapat terhubung ke server.'); });
   }
 });

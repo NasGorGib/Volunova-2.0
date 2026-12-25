@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Notification.php';
+require_once __DIR__ . '/AccountVerificationRequest.php';
 // ENTITY: Profile (mewakili tabel `profiles`, satu baris per akun)
 class Profile
 {
@@ -64,6 +66,7 @@ class Profile
                 $account = $st->get_result()->fetch_assoc();
                 $st = $this->conn->prepare("UPDATE users SET verification_status='unverified', verified_at=NULL, verified_by=NULL, account_version=account_version+1 WHERE id=?");
                 $st->bind_param('i', $userId); $st->execute();
+                AccountVerificationRequest::invalidateLocked($this->conn, $userId);
                 if ($account['verification_status'] === 'verified') {
                     $version = (int) $account['account_version'] + 1;
                     $token = bin2hex(random_bytes(32));
@@ -71,6 +74,8 @@ class Profile
                     $st = $this->conn->prepare("INSERT INTO account_verification_changes (user_id,actor_id,action,before_status,after_status,resulting_version,reason,operation_token,request_hash)
                         VALUES (?,?,'profile_changed','verified','unverified',?,'Profil berubah; perlu ditinjau ulang oleh Admin.',?,?)");
                     $st->bind_param('iiiss', $userId, $userId, $version, $token, $hash); $st->execute();
+                    Notification::record($this->conn, $userId, 'profile-verification:' . $userId . ':' . $version,
+                        'Profil perlu ditinjau ulang', 'Perubahan informasi pribadi membatalkan tanda verifikasi akun sebelumnya.', 'volunova-profile.html');
                 }
             }
             $this->conn->commit();

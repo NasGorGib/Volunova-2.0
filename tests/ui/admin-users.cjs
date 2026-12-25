@@ -54,7 +54,7 @@ let server, browser, setup = false, log = '', failed = false;
   const detail = await data('?id=3');
   assert.deepEqual(detail.summary, { registrations: { total: 8, pending: 2, accepted: 5, rejected: 1 }, history: { total: 4, present: 2, absent: 1, unmarked: 1 }, certificates: { active: 1, revoked: 1 } });
   assert.equal(detail.user.profile.nama_lengkap, 'Budi Santoso'); assert(detail.user.created_at.endsWith('+07:00'));
-  const own = await data('?id=1'); assert.deepEqual(own.summary, { activities: { total: 7, draft: 1, pending: 1, approved: 4, rejected: 1, completed: 1 }, registrations: { total: 7, pending: 2, accepted: 4, rejected: 1 } });
+  const own = await data('?id=1'); assert.deepEqual(own.summary, { activities: { total: 7, draft: 1, pending: 1, approved: 4, rejected: 1, completed: 3 }, registrations: { total: 7, pending: 2, accepted: 4, rejected: 1 } });
   assert.equal((await data('?id=2')).summary.activities.total, 0); assert.equal((await data('?id=4')).summary, null);
   assert.equal((await data('?id=7')).user.profile, null); assert.equal((await data('?id=7')).summary.registrations.total, 0);
   for (const user of first.users) assert.deepEqual(Object.keys(user).sort(), ['account_status','account_version','created_at','created_at_label','email','id','role','username','verification_status','verified_at']);
@@ -85,7 +85,7 @@ let server, browser, setup = false, log = '', failed = false;
   }
   await page.goto(origin + '/admin.php'); await page.getByRole('link', { name: 'Pengguna', exact: true }).click();
   assert.equal(await page.getByRole('link', { name: 'Pengguna', exact: true }).getAttribute('aria-current'), 'page');
-  assert.equal(await page.getByRole('link', { name: 'Dashboard', exact: true }).getAttribute('aria-current'), null);
+  assert.equal(await page.locator('.sidebar').getByRole('link', { name: 'Beranda', exact: true }).getAttribute('aria-current'), null);
   await axe('User directory'); await layout('directory-mobile');
   await checkSearchOverlay(page, 'Cari pengguna', out); checks.push('Shared user search overlay: keyboard, dismiss, mobile/200%, axe and native GET');
   await page.getByRole('button', { name: 'Cari pengguna', exact: true }).click();

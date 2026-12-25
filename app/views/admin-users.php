@@ -2,7 +2,7 @@
 $user = $result['user'] ?? null;
 $filters = $result['filters'] ?? ['q' => '', 'role' => 'all', 'status' => 'all', 'verification' => 'all'];
 $statusLabels = ['all' => 'Semua status', 'active' => 'Aktif', 'inactive' => 'Nonaktif'];
-$verificationLabels = ['all' => 'Semua verifikasi', 'unverified' => 'Belum terverifikasi', 'verified' => 'Terverifikasi'];
+$verificationLabels = ['all' => 'Semua verifikasi', 'unverified' => 'Belum terverifikasi', 'verified' => 'Terverifikasi', 'pending' => 'Menunggu peninjauan KTM'];
 $roleLabels = ['all' => 'Semua peran', 'volunteer' => 'Volunteer', 'organizer' => 'Organizer', 'unselected' => 'Belum memilih peran'];
 $listParameters = ['q' => $filters['q'], 'role' => $filters['role'], 'status' => $filters['status'], 'verification' => $filters['verification'], 'page' => $result['page'] ?? 1];
 $directoryUrl = static fn (array $overrides = []) => 'admin-pengguna.php?' . http_build_query(array_replace($listParameters, $overrides));
@@ -15,15 +15,18 @@ $directoryUrl = static fn (array $overrides = []) => 'admin-pengguna.php?' . htt
   <title><?= $user ? 'Detail Pengguna' : 'Manajemen Pengguna' ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
   <link rel="stylesheet" href="assets/css/volunova-admin-users.css">
+  <link rel="stylesheet" href="assets/css/volunova-verification.css?v=20261225-ktm">
+  <script src="assets/js/volunova-verification.js?v=20261225-ktm" defer></script>
   <script src="assets/js/volunova-activity-search.js" defer></script>
 </head>
 <body class="app-page">
   <?php require __DIR__ . '/admin-navigation.php'; ?>
   <main class="main"><div class="container">
-    <p class="crumb"><a href="admin.php">Dashboard Admin</a> &rsaquo; <?= $user ? '<a href="' . escapeHtml($directoryUrl()) . '">Manajemen Pengguna</a> &rsaquo; Detail' : 'Manajemen Pengguna' ?></p>
+    <p class="crumb"><a href="admin.php">Beranda Admin</a> &rsaquo; <?= $user ? '<a href="' . escapeHtml($directoryUrl()) . '">Manajemen Pengguna</a> &rsaquo; Detail' : 'Manajemen Pengguna' ?></p>
     <h1 id="main-content" tabindex="-1"><?= $user ? 'Detail Pengguna' : 'Manajemen Pengguna' ?></h1>
     <?php if (!empty($accountNotice)): ?><p class="note" role="status"><?= escapeHtml($accountNotice) ?></p><?php endif; ?>
     <?php if (isset($actionResult)): ?><p class="alert" role="alert" id="actionError" tabindex="-1" autofocus><?= escapeHtml($actionResult['message']) ?> <a href="<?= escapeHtml($directoryUrl(['id' => $user['id'] ?? ''])) ?>">Muat ulang detail pengguna</a></p><?php endif; ?>
@@ -48,7 +51,7 @@ $directoryUrl = static fn (array $overrides = []) => 'admin-pengguna.php?' . htt
             <?php foreach (['nama_lengkap' => 'Nama lengkap', 'universitas' => 'Universitas', 'jurusan' => 'Jurusan', 'domisili' => 'Domisili'] as $key => $label): ?><dt><?= $label ?></dt><dd><?= escapeHtml($user['profile'][$key]) ?></dd><?php endforeach; ?>
           <?php endif; ?>
         </dl>
-        <p class="users-note">Verifikasi menunjukkan profil telah ditinjau Admin. Ini bukan pemeriksaan dokumen identitas atau verifikasi email. Perubahan profil memerlukan peninjauan ulang.</p>
+        <p class="users-note">Verifikasi memerlukan peninjauan profil dan foto KTM oleh Admin. Perubahan profil memerlukan pengajuan ulang. Peninjauan ini dilakukan manual, tanpa pemeriksaan otomatis ke kampus.</p>
       </section>
       <?php require __DIR__ . '/admin-account-actions.php'; ?>
       <?php
@@ -72,7 +75,7 @@ $directoryUrl = static fn (array $overrides = []) => 'admin-pengguna.php?' . htt
           <dl class="admin-stats" aria-label="<?= $heading ?>"><?php foreach ($labels as $key => $label): ?><div><dt><?= $label ?></dt><dd><?= $counts[$key] ?></dd></div><?php endforeach; ?></dl>
         </section>
       <?php endforeach; ?>
-      <?php if ($user['role'] === 'organizer'): ?><p>Kegiatan yang ditandai selesai: <?= $result['summary']['activities']['completed'] ?>. Ringkasan hanya mencakup kegiatan milik akun yang belum dihapus.</p>
+      <?php if ($user['role'] === 'organizer'): ?><p>Kegiatan selesai: <?= $result['summary']['activities']['completed'] ?>. Ringkasan hanya mencakup kegiatan milik akun yang belum dihapus.</p>
       <?php elseif ($user['role'] === null): ?><p class="note">Akun belum memilih peran. Ringkasan keterlibatan ditampilkan setelah peran dipilih.</p><?php endif; ?>
       <a class="btn btn-outline" href="<?= escapeHtml($directoryUrl()) ?>">Kembali ke daftar pengguna</a>
     <?php else: ?>

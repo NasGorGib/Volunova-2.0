@@ -1,5 +1,14 @@
 # Monitoring Kegiatan oleh Admin
 
+**Pembaruan 25 Desember 2026:** status Selesai kini dihitung otomatis dari
+jadwal pada setiap pembacaan untuk kegiatan yang sudah disetujui. Ringkasan,
+filter dan daftar lintas peran diselaraskan; kegiatan berakhir keluar dari
+katalog/beranda Volunteer, dengan Riwayat/sertifikat tetap tersedia.
+Lihat [Status Kegiatan](STATUS-KEGIATAN.md) untuk aturan terbaru. Tidak ada
+migrasi atau penulisan data dari GET; catatan hitungan status tersimpan pada
+versi lama di bawah dibaca sebagai riwayat implementasi.
+
+
 Implementasi 10 Desember 2026 mengacu pada FR-16 dan skenario #16 SRS Word.
 Judul skenario sumber adalah Monitoring Sistem, tetapi alurnya memantau data
 kegiatan. Fitur ini menjalankan tahap read-only yang dipilih pengguna:

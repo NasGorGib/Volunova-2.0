@@ -11,10 +11,10 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
   <title><?= $activity ? escapeHtml($activity['judul']) : 'Kegiatan Saya' ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
   <link rel="stylesheet" href="assets/css/volunova-organizer.css">
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
-  <script src="assets/js/volunova-app.js" defer></script>
+  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
   <script src="assets/js/volunova-publication.js" defer></script>
 </head>
 <body class="app-page">

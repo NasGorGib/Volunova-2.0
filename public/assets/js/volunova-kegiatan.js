@@ -1,4 +1,5 @@
 Volunova.init({
+  active: 'activities',
   onReady: function () {
     var el = Volunova.el, list = document.getElementById('list');
     var feedback = document.getElementById('activityFeedback');

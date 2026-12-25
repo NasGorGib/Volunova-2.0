@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/User.php';
 require_once __DIR__ . '/../support/ActivityCategory.php';
+require_once __DIR__ . '/../support/ActivityStatus.php';
 // ENTITY: kegiatan dan ringkasan pendaftaran milik pengguna yang sedang login.
 class Activity
 {
@@ -13,7 +14,7 @@ class Activity
 
     public function allForUser(int $userId, array $filters = []): array
     {
-        $conditions = ["a.status = 'active'", "a.publication_status = 'approved'", 'a.deleted_at IS NULL'];
+        $conditions = ["a.status = 'active'", ActivityStatus::sql() . " = 'active'", "a.publication_status = 'approved'", 'a.deleted_at IS NULL'];
         $parameters = [$userId];
         $types = 'i';
         if (($filters['category'] ?? 'all') === 'uncategorized') {
@@ -46,30 +47,6 @@ class Activity
         return array_map([self::class, 'present'], $statement->get_result()->fetch_all(MYSQLI_ASSOC));
     }
 
-    public function recommendedForUser(int $userId, string $domisili, array $historyCategories, string $asOf): array
-    {
-        $pattern = '%' . strtr($domisili, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-        $historyExpression = $historyCategories ? 'candidate.category IN (' . implode(',', array_fill(0, count($historyCategories), '?')) . ')' : '0';
-        $sql = "SELECT candidate.*, (candidate.lokasi LIKE ? ESCAPE '!' AND ? <> '') AS location_match,
-            COALESCE($historyExpression,0) AS history_match FROM (" . $this->selectForUser() . "
-            WHERE a.deleted_at IS NULL AND a.status='active' AND a.publication_status='approved'
-            AND a.mulai_at>? AND (a.batas_pendaftaran_at IS NULL OR a.batas_pendaftaran_at>?)
-            AND mine.id IS NULL AND a.kuota>COALESCE(seats.reserved,0)) candidate
-            WHERE candidate.registration_open=1 ORDER BY location_match DESC,history_match DESC,candidate.mulai_at,candidate.id LIMIT 12";
-        $parameters = array_merge([$pattern, $domisili], $historyCategories, [$userId, $asOf, $asOf]);
-        $types = 'ss' . str_repeat('s', count($historyCategories)) . 'iss';
-        $statement = $this->conn->prepare($sql); $statement->bind_param($types, ...$parameters); $statement->execute();
-        $activities = [];
-        foreach ($statement->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
-            $reasons = [];
-            if ($row['location_match']) $reasons[] = 'Lokasi memuat domisili pada profil Anda.';
-            if ($row['history_match']) $reasons[] = 'Kategori ini pernah Anda ikuti dengan status Hadir.';
-            if (!$reasons) $reasons[] = 'Masih membuka pendaftaran; diurutkan menurut jadwal terdekat.';
-            $activities[] = self::present($row) + ['reasons' => $reasons];
-        }
-        return $activities;
-    }
-
     public function findForUser(int $activityId, int $userId): ?array
     {
         $statement = $this->conn->prepare($this->selectForUser() . " WHERE a.id = ? AND a.deleted_at IS NULL AND a.status IN ('active', 'completed') AND a.publication_status = 'approved' LIMIT 1");
@@ -77,6 +54,40 @@ class Activity
         $statement->execute();
         $activity = $statement->get_result()->fetch_assoc();
         return $activity ? self::present($activity) : null;
+    }
+
+    public function homePreviewForUser(int $userId): array
+    {
+        // One snapshot and database time keep the summary and nearest six cards consistent.
+        $this->conn->begin_transaction(MYSQLI_TRANS_START_READ_ONLY);
+        try {
+            $asOf = $this->conn->query('SELECT NOW() AS as_of')->fetch_assoc()['as_of'];
+            $where = " WHERE a.status = 'active' AND a.publication_status = 'approved'
+                AND a.deleted_at IS NULL AND a.mulai_at > ? AND " . ActivityStatus::sql('a', $asOf) . "='active'";
+            $statement = $this->conn->prepare('SELECT COUNT(*) AS total FROM activities a' . $where);
+            $statement->bind_param('s', $asOf);
+            $statement->execute();
+            $total = (int) $statement->get_result()->fetch_assoc()['total'];
+            $statement = $this->conn->prepare($this->selectForUser($asOf) . $where . ' ORDER BY a.mulai_at, a.id LIMIT 6');
+            $statement->bind_param('is', $userId, $asOf);
+            $statement->execute();
+            $activities = [];
+            foreach ($statement->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
+                $row['registration_open'] = $row['mulai_at'] > $asOf
+                    && ($row['batas_pendaftaran_at'] === null || $row['batas_pendaftaran_at'] > $asOf);
+                $activity = self::present($row);
+                $card = array_intersect_key($activity, array_flip(['id', 'judul', 'ringkas', 'category_label',
+                    'organizer', 'lokasi', 'mulai', 'tanggal_label', 'waktu_label', 'kuota', 'kuota_terpakai',
+                    'sisa_kuota', 'pendaftaran_dibuka']));
+                $card['pendaftaran'] = $activity['pendaftaran'] ? ['status' => $activity['pendaftaran']['status']] : null;
+                $activities[] = $card;
+            }
+            $this->conn->commit();
+            return ['activities' => $activities, 'total' => $total];
+        } catch (Throwable $error) {
+            $this->conn->rollback();
+            throw $error;
+        }
     }
 
     public function allForOrganizer(int $organizerId): array
@@ -153,9 +164,10 @@ class Activity
         return $history;
     }
 
-    private function selectForUser(): string
+    private function selectForUser(?string $asOf = null): string
     {
-        return "SELECT a.*, COALESCE(seats.accepted, 0) AS accepted,
+        $status = ActivityStatus::sql('a', $asOf);
+        return "SELECT a.*, $status AS effective_status, COALESCE(seats.accepted, 0) AS accepted,
                     COALESCE(seats.pending, 0) AS pending, COALESCE(seats.reserved, 0) AS reserved,
                     mine.id AS registration_id, mine.status AS registration_status,
                     mine.created_at AS registered_at,
@@ -192,7 +204,7 @@ class Activity
             'batas_pendaftaran_label' => $deadline->format('d/m/Y H:i') . ' WIB',
             'kuota' => (int) $row['kuota'], 'peserta_diterima' => $accepted,
             'pengajuan_menunggu' => (int) $row['pending'], 'kuota_terpakai' => $reserved, 'sisa_kuota' => $remaining,
-            'status' => $row['status'], 'pendaftaran_dibuka' => (bool) $row['registration_open'] && $remaining > 0,
+            'status' => $row['effective_status'] ?? $row['status'], 'pendaftaran_dibuka' => (bool) $row['registration_open'] && $remaining > 0,
             'publication_status' => $row['publication_status'], 'publication_version' => (int) $row['publication_version'],
             'submitted_at' => $row['submitted_at'], 'reviewed_at' => $row['reviewed_at'],
             'rejection_reason' => $row['rejection_reason'],

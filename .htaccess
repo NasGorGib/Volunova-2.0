@@ -10,7 +10,9 @@ RewriteRule ^(?:AGENTS\.md|README\.md)$ - [F,L,NC]
 
 # Compatibility for links used before pages and assets moved to public/.
 RewriteRule ^(volunova-(?:landing|login|register|home|kegiatan|kegiatan-detail|profile)\.html)$ public/$1 [L]
-RewriteRule ^(login|register|logout|check_session|profile|kegiatan|daftar-kegiatan|daftar_kegiatan|peran|tambah-kegiatan|ubah-kegiatan|hapus-kegiatan|kegiatan-saya|admin|admin-pengguna|kelola-akun|admin-monitoring|ajukan-publikasi|tinjau-publikasi|pendaftar-kegiatan|verifikasi-pendaftaran|kehadiran-kegiatan|verifikasi-kehadiran|riwayat-kegiatan|rekomendasi-kegiatan|sertifikat)\.php$ public/$1.php [L]
+RewriteRule ^beranda-volunteer\.php$ public/beranda-volunteer.php [L]
+RewriteRule ^beranda-organizer\.php$ public/beranda-organizer.php [L]
+RewriteRule ^(login|register|logout|check_session|profile|foto-profil|notifikasi|verifikasi-akun|ktm|kegiatan|daftar-kegiatan|daftar_kegiatan|peran|tambah-kegiatan|ubah-kegiatan|hapus-kegiatan|kegiatan-saya|admin|admin-pengguna|kelola-akun|admin-monitoring|ajukan-publikasi|tinjau-publikasi|pendaftar-kegiatan|verifikasi-pendaftaran|kehadiran-kegiatan|verifikasi-kehadiran|riwayat-kegiatan|sertifikat)\.php$ public/$1.php [L]
 RewriteRule ^assets/(volunova-[a-z-]+\.css)$ public/assets/css/$1 [L]
 RewriteRule ^assets/(volunova-[a-z-]+\.js)$ public/assets/js/$1 [L]
 RewriteRule ^assets/(.+)$ public/assets/$1 [L]

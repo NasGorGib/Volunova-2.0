@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Notification.php';
 require_once __DIR__ . '/ParticipationAward.php';
 class AttendanceException extends RuntimeException
 {
@@ -89,14 +90,14 @@ class ActivityAttendance
                 throw new AttendanceException('ROLE_FORBIDDEN', 'Pencatatan kehadiran hanya untuk Organizer.', 403);
             }
             // Keep the same activity -> registration lock order as admission and publication.
-            $statement = $this->conn->prepare('SELECT organizer_id, status, publication_status FROM activities WHERE id = ? FOR UPDATE');
+            $statement = $this->conn->prepare('SELECT organizer_id, status, publication_status, judul FROM activities WHERE id = ? FOR UPDATE');
             $statement->bind_param('i', $activityId);
             $statement->execute();
             $activity = $statement->get_result()->fetch_assoc();
             if (!$activity || (int) $activity['organizer_id'] !== $organizerId) {
                 throw new AttendanceException('ACTIVITY_NOT_FOUND', 'Kegiatan tidak ditemukan pada akun Anda.', 404);
             }
-            $statement = $this->conn->prepare('SELECT id, activity_id, status, attendance_status, attendance_version,
+            $statement = $this->conn->prepare('SELECT id, activity_id, user_id, status, attendance_status, attendance_version,
                 attendance_recorded_at FROM activity_registrations WHERE id = ? AND activity_id = ? FOR UPDATE');
             $statement->bind_param('ii', $registrationId, $activityId);
             $statement->execute();
@@ -138,6 +139,8 @@ class ActivityAttendance
             $statement->bind_param('i', $registrationId);
             $statement->execute();
             $updated = $statement->get_result()->fetch_assoc();
+            Notification::record($this->conn, (int) $registration['user_id'], 'attendance:' . $registrationId . ':' . (int) $updated['attendance_version'],
+                'Kehadiran diperbarui', 'Organizer mencatat kehadiran Anda sebagai ' . ($attendance === 'present' ? 'Hadir' : 'Tidak hadir') . ' pada kegiatan: ' . $activity['judul'], 'riwayat-kegiatan.php');
             (new ParticipationAward($this->conn))->syncLocked($registrationId);
             $this->conn->commit();
             return $this->snapshot($updated);

@@ -7,7 +7,7 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/../config/bootstrap.php';
 
 try {
-    foreach (['001_activity_registration.sql', '002_account_roles.sql', '003_organizer_activities.sql', '004_admin_publication.sql', '005_registration_review.sql', '006_activity_attendance.sql', '007_participation_awards.sql', '008_remove_xp.sql', '009_activity_management.sql', '010_activity_categories.sql', '011_account_activation.sql', '012_account_verification.sql'] as $migration) {
+    foreach (['001_activity_registration.sql', '002_account_roles.sql', '003_organizer_activities.sql', '004_admin_publication.sql', '005_registration_review.sql', '006_activity_attendance.sql', '007_participation_awards.sql', '008_remove_xp.sql', '009_activity_management.sql', '010_activity_categories.sql', '011_account_activation.sql', '012_account_verification.sql', '013_notifications_photos.sql', '014_ktm_verification.sql'] as $migration) {
         $sql = file_get_contents(__DIR__ . '/../database/migrations/' . $migration);
         $conn->multi_query($sql);
         do {

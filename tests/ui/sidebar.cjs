@@ -33,9 +33,9 @@ const clients = [], checks = [], visited = [], errors = [];
   const unchanged = run('inspect');
   browser = await chromium.launch({ executablePath: process.env.VOLUNOVA_BROWSER_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
   const matrix = {
-    volunteer03: ['volunova-home.html','volunova-profile.html','volunova-kegiatan.html','volunova-kegiatan-detail.html?id=13','daftar-kegiatan.php','riwayat-kegiatan.php','rekomendasi-kegiatan.php','riwayat-kegiatan.php?filter=invalid'],
-    orgone01: ['volunova-home.html','volunova-profile.html','volunova-kegiatan.html','volunova-kegiatan-detail.html?id=13','daftar-kegiatan.php','kegiatan-saya.php',`kegiatan-saya.php?id=${draftId}`,'tambah-kegiatan.php',`ubah-kegiatan.php?id=${draftId}`,`hapus-kegiatan.php?id=${draftId}`,'pendaftar-kegiatan.php?activity_id=10','pendaftar-kegiatan.php?activity_id=10&registration_id=2','kehadiran-kegiatan.php?activity_id=10','kehadiran-kegiatan.php?activity_id=10&registration_id=2','kegiatan-saya.php?id=999999'],
-    adminone01: ['admin.php','admin.php?filter=pending','admin.php?id=15','admin-pengguna.php','admin-pengguna.php?id=3','admin-monitoring.php','admin-monitoring.php?id=10','admin-pengguna.php?id=999999']
+    volunteer03: ['volunova-home.html','volunova-profile.html','verifikasi-akun.php','volunova-kegiatan.html','volunova-kegiatan-detail.html?id=13','daftar-kegiatan.php','riwayat-kegiatan.php','riwayat-kegiatan.php?filter=invalid','notifikasi.php'],
+    orgone01: ['volunova-home.html','volunova-profile.html','verifikasi-akun.php','volunova-kegiatan.html','volunova-kegiatan-detail.html?id=13','daftar-kegiatan.php','kegiatan-saya.php',`kegiatan-saya.php?id=${draftId}`,'tambah-kegiatan.php',`ubah-kegiatan.php?id=${draftId}`,`hapus-kegiatan.php?id=${draftId}`,'pendaftar-kegiatan.php?activity_id=10','pendaftar-kegiatan.php?activity_id=10&registration_id=2','kehadiran-kegiatan.php?activity_id=10','kehadiran-kegiatan.php?activity_id=10&registration_id=2','kegiatan-saya.php?id=999999','notifikasi.php'],
+    adminone01: ['admin.php','admin.php?filter=pending','admin.php?id=15','admin-pengguna.php','admin-pengguna.php?id=3','admin-monitoring.php','admin-monitoring.php?id=10','admin-pengguna.php?id=999999','notifikasi.php']
   };
   async function visibleLogout(page) {
     const button = page.getByRole('button', { name:'Keluar', exact:true }); await button.waitFor({state:'visible'}); assert.equal(await button.count(), 1, page.url());
@@ -51,16 +51,45 @@ const clients = [], checks = [], visited = [], errors = [];
     // Native PHP navigation has completed its load; do not schedule a browser
     // polling loop when JavaScript is disabled in that test context.
     if (!native) await page.waitForFunction(() => document.fonts.status === 'loaded', null, {timeout:10000});
-    return page.locator(navSelectors).evaluateAll(items => items.map(el => {
+    const snapshot=await page.locator(navSelectors).evaluateAll(items => items.map(el => {
       const r = el.getBoundingClientRect();
-      return { label: el.getAttribute('aria-label') || el.textContent.trim().replace(/\s+/g, ' '), rect: [r.x,r.y,r.width,r.height] };
+      const icon=el.querySelector('svg'),iconRect=icon?.getBoundingClientRect();
+      const iconVisible=!!iconRect&&iconRect.width>=16&&iconRect.height>=16&&getComputedStyle(icon).visibility!=='hidden'&&getComputedStyle(icon).display!=='none';
+      return { label: el.getAttribute('aria-label') || el.textContent.trim().replace(/\s+/g, ' '), rect: [r.x,r.y,r.width,r.height],iconVisible };
     }));
+    assert(snapshot.every(item=>item.iconVisible),'Sidebar icon disappeared on '+page.url()+': '+JSON.stringify(snapshot));
+    return snapshot;
   }
   function sameNavigation(actual, expected, label) {
     assert.deepEqual(actual.map(item=>item.label),expected.map(item=>item.label),label+' navigation order');
     actual.forEach((item,index)=>item.rect.forEach((value,axis)=>assert(Math.abs(value-expected[index].rect[axis])<=1,label+' '+item.label+' position/size '+axis+': '+JSON.stringify({actual:item.rect,expected:expected[index].rect}))));
   }
   const viewports = [{width:1280,height:844},{width:390,height:844},{width:320,height:568},{width:320,height:844,zoom:true},{width:1280,height:360}];
+  async function visibleHeader(page) {
+    const header=page.locator('[data-account-header]'), link=header.locator('a[href="notifikasi.php"]');
+    assert.equal(await header.count(),1);assert.equal(await link.count(),1);assert.equal(await page.locator('.sidebar a[href="notifikasi.php"]').count(),0);
+    assert(await link.isVisible());assert.equal(await link.locator('svg').count(),1);assert.equal(await header.locator('.notification-badge').count(),1);
+    assert.equal(await header.locator('.current-account a,.current-account button,.current-account [tabindex]').count(),0);
+    if(await header.locator('.account-role').innerText()==='Volunteer') {
+      assert.deepEqual(await page.locator('.sidebar a,.sidebar button').allTextContents(),['Beranda','Profil','Kegiatan','Riwayat','Keluar'],'Volunteer navigation order on '+page.url());
+      const activityLink=page.locator('.sidebar').getByRole('link',{name:'Kegiatan',exact:true});
+      assert.equal(await activityLink.getAttribute('href'),'volunova-kegiatan.html');
+      assert.equal(await page.locator('.sidebar [data-nav-toggle]').count(),0,'Volunteer Kegiatan is a direct link');
+      if(['/volunova-kegiatan.html','/volunova-kegiatan-detail.html','/daftar-kegiatan.php'].some(p=>new URL(page.url()).pathname.endsWith(p)))assert.equal(await activityLink.getAttribute('aria-current'),'page');
+    }
+    if(await header.locator('.account-role').innerText()==='Admin') {
+      assert.deepEqual(await page.locator('.sidebar a,.sidebar button').allTextContents(),['Beranda','Profil','Publikasi','Pengguna','Monitoring','Keluar'],'Admin menu must not regain Dashboard: '+page.url());
+      assert.equal(await page.locator('.sidebar a[href="admin.php"]').count(),1);
+      const currentUrl=new URL(page.url());
+      if(currentUrl.pathname.endsWith('/admin.php')&&!currentUrl.searchParams.has('id')&&!currentUrl.searchParams.has('filter'))assert.equal(await page.locator('.sidebar .logo-btn').getAttribute('aria-current'),'page');
+    }
+    assert(await link.locator('svg').evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=16&&r.height>=16&&getComputedStyle(el).visibility!=='hidden';}),'Notification icon disappears on '+page.url());
+    if(new URL(page.url()).pathname.endsWith('/notifikasi.php'))assert.equal(await link.getAttribute('aria-current'),'page');
+    for(const selector of ['link[href*="css/volunova-app.css"]','script[src*="js/volunova-app.js"]']) {
+      assert.equal(await page.locator(selector).count(),1);const attribute=selector.startsWith('link')?'href':'src';
+      assert.equal(new URL(await page.locator(selector).getAttribute(attribute),page.url()).searchParams.get('v'),'20261225-volunteer-nav','Mixed asset version on '+page.url());
+    }
+  }
   for (const [name, routes] of Object.entries(matrix)) {
     const client = name === 'orgone01' ? organizer : await login(name);
     const context = await browser.newContext({ storageState: await client.storageState() }), page = await context.newPage(); page.on('pageerror', e => errors.push(name+': '+e.message));
@@ -68,10 +97,12 @@ const clients = [], checks = [], visited = [], errors = [];
     for (const route of routes) {
       console.log('Sidebar geometry:',name,route);
       await page.goto(origin+'/'+route); await visibleLogout(page); assert.equal(await page.locator('.sidebar').count(),1);
+      await visibleHeader(page);
       for (const [index, viewport] of viewports.entries()) {
         await page.setViewportSize({width:viewport.width,height:viewport.height});
         const zoom=viewport.zoom ? await page.addStyleTag({content:'html{font-size:200%}'}) : null;
         await visibleLogout(page);
+        await visibleHeader(page);
         const before = await navSnapshot(page);
         if (!reference[index]) reference[index]=before;
         sameNavigation(before,reference[index],name+' '+route+' '+JSON.stringify(viewport));
@@ -79,8 +110,11 @@ const clients = [], checks = [], visited = [], errors = [];
         if(await trigger.count()) {
           await trigger.click();
           sameNavigation(await navSnapshot(page),before,'Opening submenu on '+route+' '+JSON.stringify(viewport));
-          const link=page.locator('#organizer-submenu a'); await link.focus();
-          assert(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Submenu link fits and remains clickable');
+          assert.deepEqual(await page.locator('#organizer-submenu a').allTextContents(),['Tambah Kegiatan','Kegiatan Saya','Buka Daftar Kegiatan']);
+          for(const link of await page.locator('#organizer-submenu a').all()) {
+            await link.focus();
+            assert(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Submenu link fits and remains clickable');
+          }
           await trigger.click();
           sameNavigation(await navSnapshot(page),before,'Closing submenu on '+route+' '+JSON.stringify(viewport));
         }
@@ -95,17 +129,24 @@ const clients = [], checks = [], visited = [], errors = [];
     await page.setViewportSize({width:390,height:844});
     for(let index=0;index<await page.locator('.sidebar > a').count();index++) {
       await page.locator('.sidebar > a').nth(index).click(); await visibleLogout(page);
+      await visibleHeader(page);
       sameNavigation(await navSnapshot(page),reference[1],name+' actual sidebar link '+index);
     }
     checks.push(name+': clicking every main sidebar link preserves the same control positions on the destination page');
+    await page.goto(origin+'/'+routes[0]);await visibleLogout(page);await visibleHeader(page);
+    await page.locator('.sidebar a[href="volunova-profile.html"]').click();await visibleLogout(page);await visibleHeader(page);
+    await page.locator('[data-account-header] a[href="notifikasi.php"]').click();await visibleLogout(page);await visibleHeader(page);
+    await page.goBack();await visibleLogout(page);await visibleHeader(page);await page.goForward();await visibleLogout(page);await visibleHeader(page);
+    await page.reload();await visibleLogout(page);await visibleHeader(page);
+    checks.push(name+': header bell/badge survives home → profile → notifications → Back/Forward/reload with one current asset version and no sidebar copy');
     if(name==='orgone01') {
       await page.goto(origin+'/volunova-home.html'); await page.locator('main a[href="kegiatan-saya.php"]').click(); await visibleLogout(page);
       await page.locator('.sidebar').getByRole('link',{name:'Profil',exact:true}).click(); await visibleLogout(page);
       const beforeAdd=await navSnapshot(page);
-      await page.getByRole('button',{name:'Kegiatan Saya',exact:true}).click(); sameNavigation(await navSnapshot(page),beforeAdd,'Profile submenu opening');
+      await page.getByRole('button',{name:'Kegiatan',exact:true}).click(); sameNavigation(await navSnapshot(page),beforeAdd,'Profile submenu opening');
       await page.getByRole('link',{name:'Tambah Kegiatan',exact:true}).click(); await visibleLogout(page);
       sameNavigation(await navSnapshot(page),beforeAdd,'Profile → Add Activity');
-      await page.getByRole('button',{name:'Kegiatan Saya',exact:true}).click(); await visibleLogout(page);
+      await page.getByRole('button',{name:'Kegiatan',exact:true}).click(); await visibleLogout(page);
       const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']).analyze(); assert.deepEqual(result.violations.map(v=>v.id),[]);
       await page.screenshot({path:path.join(out,'organizer-mobile.png'),fullPage:true});
       checks.push('Real Organizer home → own list → profile → add activity transitions and expanded submenu keep logout visible; axe passes');
@@ -117,11 +158,12 @@ const clients = [], checks = [], visited = [], errors = [];
     for(const route of routes.filter(r=>r.includes('.php'))) {
       console.log('Native sidebar geometry:',name,route);
       await np.goto(origin+'/'+route); await visibleLogout(np);
+      await visibleHeader(np);
       for(const [index,viewport] of viewports.entries()) {
         await np.setViewportSize({width:viewport.width,height:viewport.height});
         // addStyleTag waits for an onload event suppressed in no-script contexts.
         if(viewport.zoom) await np.locator('html').evaluate(el=>{el.style.fontSize='200%';});
-        await visibleLogout(np); sameNavigation(await navSnapshot(np,true),reference[index],name+' native '+route+' '+JSON.stringify(viewport));
+        await visibleLogout(np);await visibleHeader(np);sameNavigation(await navSnapshot(np,true),reference[index],name+' native '+route+' '+JSON.stringify(viewport));
         if(viewport.zoom) await np.locator('html').evaluate(el=>{el.style.removeProperty('font-size');});
       }
     }

@@ -4,11 +4,13 @@ class ProfileController
 {
     private Profile $profile;
     private User $user;
+    private ?ProfilePhoto $photo;
 
-    public function __construct(Profile $profile, User $user)
+    public function __construct(Profile $profile, User $user, ?ProfilePhoto $photo = null)
     {
         $this->profile = $profile;
         $this->user = $user;
+        $this->photo = $photo;
     }
 
     // GET = tampilkan profil, POST = simpan profil
@@ -34,7 +36,8 @@ class ProfileController
         $profile = $this->profile->findByUser($userId);
         out(true, '', [
             'account'  => ['username' => $acc['nama'] ?? '', 'email' => $acc['email'] ?? '',
-                'verification_status' => $acc['verification_status'], 'verified_at' => $acc['verified_at']],
+                'verification_status' => $acc['verification_status'], 'verified_at' => $acc['verified_at'],
+                'photoUrl' => $this->photo ? $this->photo->url($userId) : null],
             'profile'  => $profile,
             'complete' => $profile !== null,
         ]);

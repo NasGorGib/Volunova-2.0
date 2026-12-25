@@ -1,9 +1,28 @@
 # Admin dan Persetujuan Publikasi Kegiatan
 
+**Pembaruan 25 Desember 2026:** status Selesai kini dihitung otomatis dari
+jadwal pada setiap pembacaan untuk kegiatan yang sudah disetujui. Ringkasan,
+filter dan daftar lintas peran diselaraskan; kegiatan berakhir keluar dari
+katalog/beranda Volunteer, dengan Riwayat/sertifikat tetap tersedia.
+Lihat [Status Kegiatan](STATUS-KEGIATAN.md) untuk aturan terbaru. Tidak ada
+migrasi atau penulisan data dari GET; catatan hitungan status tersimpan pada
+versi lama di bawah dibaca sebagai riwayat implementasi.
+
+
 Fondasi role Admin, dashboard dasar, dan alur publikasi melengkapi skenario SRS
 #7/#20: Organizer membuat draft, mengajukan, lalu Admin menyetujui atau menolak
 dengan alasan. Verifikasi pendaftaran peserta oleh Organizer kini tersedia
 melalui [Panduan Verifikasi Pendaftaran](VERIFIKASI-PENDAFTARAN.md).
+
+Revisi navigasi terakhir 25 Desember 2026 menghapus menu **Dashboard** yang
+menduplikasi **Beranda**, baik pada template PHP maupun renderer JavaScript
+untuk Profil Admin. Enam menu tetap: Beranda, Profil, Publikasi, Pengguna,
+Monitoring dan Keluar. Ringkasan akun/kegiatan dan antrean tetap tersedia pada
+`admin.php`, dengan judul **Beranda Admin**. Logo Beranda menjadi satu-satunya
+tautan sidebar ke halaman ini dan diberi aria-current saat aktif. Breadcrumb,
+tautan kembali serta pesan gagal memakai istilah Beranda; nama class/berkas
+internal AdminDashboard tetap dipertahankan untuk kompatibilitas. Penyebutan
+Dashboard pada catatan versi lama di bawah merupakan riwayat implementasi.
 
 ## Membuat akun Admin
 

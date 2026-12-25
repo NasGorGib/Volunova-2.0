@@ -1,0 +1,15 @@
+.ktm-image { display: block; max-inline-size: 100%; max-block-size: 36rem; inline-size: auto; block-size: auto; object-fit: contain; margin-block: 1rem; border: 1px solid var(--line, #c4dacf); border-radius: .75rem; }
+.ktm-image[hidden] { display: none; }
+.ktm-history { padding-inline-start: 1.5rem; }
+.ktm-history li { padding-block: .5rem; }
+.ktm-reason { white-space: pre-wrap; overflow-wrap: anywhere; }
+#ktmForm input[type="file"] { max-inline-size: 100%; min-inline-size: 0; inline-size: 100%; font: inherit; font-size: max(1rem, 1em); }
+#ktmForm input::file-selector-button { font: inherit; padding: .75rem; margin-inline-end: .5rem; cursor: pointer; }
+#ktmForm .account-confirm { display: flex; gap: .75rem; align-items: flex-start; margin-block: 1.5rem; }
+#ktmForm .account-confirm label { flex: 1; min-inline-size: 0; }
+#ktmForm .account-confirm input { flex: 0 0 auto; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: .2rem; }
+.ktm-decision { margin-block-start: 1.5rem; }
+.ktm-decision legend { font-weight: 700; }
+.ktm-decision fieldset { border: 0; padding: 0; margin-block: 1rem; }
+.ktm-decision fieldset > div { display: flex; align-items: center; gap: .75rem; min-block-size: 3rem; }
+.ktm-decision input[type="radio"] { inline-size: 1.25rem; block-size: 1.25rem; flex: 0 0 auto; }

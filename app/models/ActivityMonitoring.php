@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../support/ActivityCategory.php';
+require_once __DIR__ . '/../support/ActivityStatus.php';
 class ActivityMonitoringException extends RuntimeException
 {
 }
@@ -18,8 +19,9 @@ class ActivityMonitoring
         $this->conn->begin_transaction(MYSQLI_TRANS_START_READ_ONLY);
         try {
             $now = new DateTimeImmutable($this->conn->query('SELECT NOW() AS as_of')->fetch_assoc()['as_of'], new DateTimeZone('Asia/Jakarta'));
+            $status = ActivityStatus::sql('a', $now->format('Y-m-d H:i:s'));
             $base = 'SELECT a.id,a.judul,a.ringkas,a.deskripsi,a.organizer,a.organizer_id,a.lokasi,a.category,
-                a.mulai_at,a.selesai_at,a.batas_pendaftaran_at,a.kuota,a.status,a.publication_status,
+                a.mulai_at,a.selesai_at,a.batas_pendaftaran_at,a.kuota,' . $status . ' AS status,a.publication_status,
                 owner.nama AS owner_username FROM activities a LEFT JOIN users owner ON owner.id=a.organizer_id';
             $result = ['filters' => $filters, 'page' => $page, 'as_of' => $now->format(DATE_ATOM),
                 'as_of_label' => $now->format('d/m/Y H:i:s') . ' WIB'];
@@ -32,10 +34,10 @@ class ActivityMonitoring
                 $this->conn->commit();
                 return $result + ['activity' => $activities[0]];
             }
-            [$where, $types, $parameters] = $this->conditions($filters);
+            [$where, $types, $parameters] = $this->conditions($filters, $status);
             $statement = $this->conn->prepare("SELECT COUNT(*) AS total,
-                COALESCE(SUM(a.status='draft'),0) AS draft, COALESCE(SUM(a.status='active'),0) AS active,
-                COALESCE(SUM(a.status='completed'),0) AS completed FROM activities a" . $where);
+                COALESCE(SUM($status='draft'),0) AS draft, COALESCE(SUM($status='active'),0) AS active,
+                COALESCE(SUM($status='completed'),0) AS completed FROM activities a" . $where);
             if ($parameters) $statement->bind_param($types, ...$parameters);
             $statement->execute(); $stats = array_map('intval', $statement->get_result()->fetch_assoc());
             $total = $stats['total']; $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
@@ -92,7 +94,7 @@ class ActivityMonitoring
             ? filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]) : false;
     }
 
-    private function conditions(array $filters): array
+    private function conditions(array $filters, string $status): array
     {
         $where = ' WHERE a.deleted_at IS NULL'; $types = ''; $parameters = [];
         foreach (['q' => ['judul', 'ringkas'], 'organizer' => ['organizer']] as $key => $columns) {
@@ -104,7 +106,8 @@ class ActivityMonitoring
         }
         foreach (['publication_status', 'status'] as $key) {
             if ($filters[$key] === 'all') continue;
-            $where .= " AND a.$key=?"; $types .= 's'; $parameters[] = $filters[$key];
+            $column = $key === 'status' ? $status : 'a.publication_status';
+            $where .= " AND $column=?"; $types .= 's'; $parameters[] = $filters[$key];
         }
         foreach (['tanggal_dari' => ['>=', '00:00:00'], 'tanggal_sampai' => ['<=', '23:59:59']] as $key => [$operator, $time]) {
             if ($filters[$key] === '') continue;

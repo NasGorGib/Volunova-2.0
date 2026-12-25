@@ -50,19 +50,6 @@ if ($mode==='configure') {
     $conn->query("INSERT INTO activity_registrations (activity_id,user_id,status) VALUES (25,7,'pending'),(33,3,'pending'),(34,3,'rejected'),(35,3,'accepted')");
     exit;
 }
-if ($mode==='bulk') {
-    for($id=100;$id<120;$id++)$conn->query("INSERT INTO activities (id,judul,ringkas,deskripsi,organizer,organizer_id,lokasi,mulai_at,kuota,status,publication_status,category)
-        VALUES ($id,'Tambahan $id','Ringkasan','Deskripsi','orgone01',1,'Jakarta',DATE_ADD(NOW(),INTERVAL 60 DAY),10,'active','approved','other')");exit;
-}
-if ($mode==='fill') { $conn->query('UPDATE activities SET kuota=1 WHERE id=39');$conn->query("INSERT INTO activity_registrations (activity_id,user_id,status) VALUES (39,7,'pending')");exit; }
-if ($mode==='correct-history') {
-    require __DIR__.'/../../app/models/Activity.php';require __DIR__.'/../../app/models/ActivityAttendance.php';
-    $id=(int)$conn->query('SELECT id FROM activity_registrations WHERE activity_id=10 AND user_id=3')->fetch_assoc()['id'];
-    (new ActivityAttendance($conn))->record(1,10,$id,0,'absent');exit;
-}
-if ($mode==='fail-read') { $conn->query('RENAME TABLE profiles TO profiles_unavailable');exit; }
-if ($mode==='restore-read') { $conn->query('RENAME TABLE profiles_unavailable TO profiles');exit; }
-if ($mode==='close-all') { $conn->query("UPDATE activities SET publication_status='rejected'");exit; }
 $snapshot=[];
 foreach(['users','profiles','activities','activity_registrations','activity_attendance_changes','participation_awards','activity_management_changes'] as $table) {
     $key=$table==='profiles'?'user_id':'id';$snapshot[$table]=$conn->query("SELECT * FROM $table ORDER BY $key")->fetch_all(MYSQLI_ASSOC);

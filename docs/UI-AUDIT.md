@@ -198,8 +198,9 @@ menu Volunteer pada HTML/PHP dan beranda mendapat titik masuk yang konsisten.
 Empat keadaan axe baru lulus. Layout/select diuji 320/390/768/1280 px dengan teks
 200% dan screenshot diperiksa. Uji Organizer kini mencakup select dalam
 pemeriksaan containment field; seluruh regresi dan audit UI bersama juga lulus.
-Batas privasi, ranking, data, serta pengujian terdapat pada
-[Kategori dan Rekomendasi](KATEGORI-REKOMENDASI.md).
+Bagian ini merupakan catatan audit saat fitur tersebut masih tersedia.
+Rekomendasi kemudian dihapus atas permintaan pengguna pada 24 Desember 2026;
+panduan aktif sekarang [Kategori dan Filter](KATEGORI-KEGIATAN.md).
 
 ## Pembaruan 10 Desember 2026 — Status dan Verifikasi Akun
 
@@ -339,6 +340,349 @@ lulus; sintaks PHP/JS lulus dan screenshot mobile/desktop diperiksa visual.
 Hasil tersedia di tmp/sidebar-tests/, tmp/organizer-tests/ dan
 tmp/web-audit/after/. Integrasi memakai database uji di MySQL sementara port
 13308; database utama tidak diubah. Batas platform di bawah tetap berlaku.
+
+## Label Beranda pada logo sidebar — 24 Desember 2026
+
+Logo sidebar kini memiliki teks Beranda yang terlihat di bawah ikon, dengan
+font/warna label yang sama seperti menu lain. Teks berada di dalam tautan logo
+pada renderer JavaScript serta partial PHP Volunteer, Organizer dan Admin;
+nama aksesibel berasal dari teks tersebut, sementara SVG tetap dekoratif.
+Logo Admin tetap menuju Dashboard Admin. Tidak ada tautan atau tab stop tambahan.
+
+Gaya bersama memakai susunan kolom dan min-block-size agar area tautan dapat
+bertambah mengikuti teks; pada mobile tautan berbagi ruang fleksibel dengan
+menu lain. Urutan DOM dan perilaku submenu tetap sama di seluruh halaman.
+Modern Web Guidance navbar/accessibility ditinjau; perubahan menerapkan label
+nyata di DOM, tautan native dan ukuran minimum yang mengikuti isi.
+
+Verifikasi sesudah perubahan: npm.cmd --prefix tests/ui run sidebar lulus
+17 kelompok pada 31 halaman/keadaan di Edge 159.0.4402.78. Cakupan mencakup
+Volunteer/Organizer/Admin, perpindahan melalui tautan, koordinat/ukuran tombol
+lintas halaman, submenu buka/tutup, viewport 320/390/1280 px, teks 200%, layar
+pendek dan fallback PHP tanpa JavaScript. Logout POST/CSRF tetap lulus; axe
+pada halaman tambah kegiatan dengan submenu terbuka lulus. Screenshot mobile
+Organizer diperiksa visual dan label Beranda terbaca di bawah logo.
+Sintaks ketiga partial PHP dan volunova-app.js lulus. Pemeriksaan diff memakai
+core.whitespace=cr-at-eol untuk mempertahankan CRLF yang sudah tersimpan pada
+sebagian berkas, tanpa konversi baris menyeluruh.
+
+Suite membuat/menghapus database otomatis tersendiri dengan nama unik
+volunova_test_organizer_adminusers_sidebar_*, bukan database pengujian manual.
+Pengujian manual tetap dijeda; perubahan ini tidak meluluskan TC-REV-04 atau
+kasus manual lain. Firefox/Safari, perangkat nyata dan pembaca layar belum
+diverifikasi untuk perubahan label ini.
+
+## Penghapusan Rekomendasi Kegiatan — 24 Desember 2026
+
+Atas permintaan pengguna, menu Rekomendasi di sidebar interaktif/PHP dan kartu
+beranda Volunteer dihapus bersama endpoint, view, controller, model khusus dan
+Activity::recommendedForUser. Alias Apache endpoint lama juga dihapus. Halaman
+lama tidak lagi melayani rekomendasi; akses langsung menghasilkan 404. Navigasi
+Volunteer kini Beranda, Profil, Riwayat, Keluar, dalam satu nav dengan tautan
+native dan urutan fokus sesuai DOM. Label Beranda yang baru tetap tersedia.
+Modern Web Guidance navbar/accessibility yang sudah dibaca dipakai sebagai
+acuan; penghapusan dilakukan pada DOM, bukan menyembunyikan fitur lewat CSS.
+
+Kategori/filter FR-05, profil, pendaftaran, riwayat kehadiran dan sertifikat
+tetap tersedia. Tidak ada perubahan skema, migrasi baru atau mutasi data pengguna.
+Panduan kategori, acuan SRS, AGENTS.md, README dan lingkup testing diperbarui.
+Definisi sumber SRS dan hasil uji historis tetap ditandai sebagai riwayat.
+
+Verifikasi: suite categories lulus **8 kelompok**, termasuk beranda tanpa
+rekomendasi, endpoint lama 404, kategori/filter API dan native, create/edit/
+publikasi, migrasi ulang, axe pada beranda dan overlay filter, serta layout
+320/390/768/1280 px dengan teks 200%. Suite sidebar lulus **17 kelompok pada
+30 halaman/keadaan** (7 Volunteer, 15 Organizer, 8 Admin), meliputi posisi
+tombol, submenu, native tanpa JavaScript dan logout. Kedua suite memakai DB
+otomatis unik bertoken; pengujian manual tetap dijeda. Hasil berada di
+tmp/categories-tests/ dan tmp/sidebar-tests/. Batas browser di bawah tetap berlaku.
+Pemeriksaan HTTP Apache juga memastikan URL lama melalui localhost/Volunova,
+localhost/Volunova/public dan volunova.test menghasilkan 404; HTML beranda tidak
+lagi memuat kartu rekomendasi. Screenshot beranda Volunteer mobile diperiksa.
+Perbandingan read-only database manual dengan snapshot kedua penerimaan
+memastikan kegiatan, metadata publikasi dan pendaftaran tetap sama; sertifikat 0.
+
+## Notifikasi, identitas akun dan foto profil — 24 Desember 2026
+
+Ketiga peran memakai header bersama di kanan atas: foto/inisial, username dan
+role tanpa tombol/tab stop pada ringkasan identitas. Tautan Notifikasi memakai
+SVG dekoratif, label aksesibel dengan hitungan lengkap dan badge merah; badge
+nol disembunyikan. Daftar membedakan Belum/Sudah dibaca dengan teks dan warna.
+Notifikasi dibaca melalui formulir POST native lalu redirect, bukan mutasi GET.
+Formulir per pesan memiliki nama aksesibel berbeda berdasarkan urutan agar
+notifikasi dengan judul sama tidak membuat landmark identik.
+
+PHP dan renderer JavaScript memakai struktur/gaya setara, termasuk menu Profil
+Admin. Sidebar/Beranda dipertahankan. Halaman Profil menyediakan file input
+native berlabel Indonesia, fokus terlihat meski input tersembunyi visual,
+pratinjau object URL yang dibersihkan, batal, validasi dan tombol simpan. Foto
+dinormalisasi di server sebelum disimpan privat. Foto tidak membuat profil
+lengkap atau mengubah tanda verifikasi. Header mengambil pembaruan setiap
+30 detik hanya saat terlihat, saat fokus/tab kembali, dan setelah simpan foto.
+Respons usang diabaikan; pergantian akun memuat ulang halaman. Kegagalan count
+tidak dianggap nol atau mematikan halaman akun. Versi URL aset diperbarui untuk
+menghindari struktur DOM baru dipasangkan dengan cache skrip lama.
+
+Modern Web Guidance forms, icons dan accessibility digunakan. Foto menerima
+JPG/PNG/WebP 2 MiB; isi/ekstensi/dimensi diverifikasi, ditulis ulang PNG kecil,
+dan JPEG kamera diperbaiki orientasinya bila Exif tersedia. Detail ancaman,
+kontrak dan sumber OWASP ada pada NOTIFIKASI-FOTO-PROFIL.md.
+
+Suite notifications lulus **8 kelompok**: kejadian/replay, hitungan dan isolasi
+penerima, GET read-only/CSRF/mark-read, kehadiran/sertifikat, unggahan valid dan
+invalid beserta pemiliknya, status akun/verifikasi, rollback sumber ketika
+INSERT notifikasi gagal, serta UI/native ketiga peran. Juga diperiksa: count
+di atas 99, respons refresh terbalik, profil kosong tidak menjadi lengkap,
+upload native, orientasi JPEG, paginasi, escaping, serta recovery ringkasan
+ketika penyimpanan tidak tersedia. Axe lulus pada Profil dan Notifikasi tiap
+peran serta notifikasi kosong; layout diperiksa 320/390/1280 px dan teks 200%.
+Screenshot desktop Profil serta mobile Notifikasi diperiksa secara visual.
+
+Revisi pemilih foto pada hari yang sama menyatukan unggahan dengan avatar di
+ringkasan akun. Label avatar membuka input file native yang hanya disembunyikan
+secara visual, dengan indikator fokus pada label. Simpan/Batal memakai hidden
+sebelum pilihan valid serta sesudah batal/sukses; pratinjau belum mengunggah atau
+mengubah identitas kanan atas. Suite notifications memeriksa klik avatar,
+keyboard Enter, pembatalan ke inisial/foto tersimpan, penolakan format/ukuran,
+tidak ada POST sebelum simpan, dan tampilan opsi terpilih pada ketiga peran.
+Pemeriksaan otomatis memakai viewport 320/390/1280 px, teks 200%, serta axe
+dalam keadaan foto terpilih maupun tersimpan. Hasil revisi ini berasal dari
+suite notifications, bukan pengulangan seluruh 199 kelompok regresi di bawah.
+
+Regresi yang dijalankan pada pekerjaan ini: sidebar 17 kelompok/30 keadaan,
+publication 25, accounts 14, registration 25, review 21, attendance 21, awards
+13, history 14, categories 8, users 17, monitoring 16; bersama suite baru
+berjumlah **199 kelompok pemeriksaan**, tanpa menghitung ulang percobaan gagal
+sebelum perbaikan. Ini hasil otomatis di database unik bertoken, bukan kelulusan
+UAT manual. Sintaks PHP/JS dan diff diperiksa. Migrasi 013 diterapkan ke DB
+utama/manual sesudah backup, uji restore dan pemeriksaan sembilan tabel lama
+tetap sama. Database otomatis dibersihkan oleh suite; sesi manual tetap dijeda.
+Rincian kelas, kontrak dan bukti privat ada pada
+[Notifikasi dan Foto Profil](NOTIFIKASI-FOTO-PROFIL.md). Batas platform di bawah
+tetap berlaku; tidak ada klaim beban/NFR, email atau push.
+
+## Beranda Volunteer — 25 Desember 2026
+
+Tampilan beranda Volunteer kini memakai banner hijau dan ringkasan kegiatan
+mendatang, pencarian melalui overlay yang sama, serta enam kartu tanpa media.
+Kartu memakai article/header/content/footer, tautan detail native bernama unik,
+meter kuota dan teks status selain warna. Tidak ada kolom ilustrasi kosong atau
+bookmark. Grid/flex-wrap/min-inline-size menjaga urutan DOM dan konten panjang;
+container query menyusun tombol detail pada kartu sempit. Header/notifikasi
+dan sidebar tetap memakai implementasi bersama.
+
+Suite home lulus 6 kelompok: API read-only/izin, enam terdekat+count+kuota+
+privasi, layout/escaping, dialog/pencarian/navigasi, fallback/Organizer, serta
+error/retry/kosong/sesi Nonaktif. Axe lulus untuk normal, overlay, gagal, kosong.
+Ukuran 320/390/768/1280 px dan teks 200% diuji, termasuk fokus/tombol di atas
+sidebar. Screenshot desktop/mobile diperiksa visual. Regresi categories 8
+kelompok dan sidebar 17 kelompok/30 keadaan juga lulus, sehingga perubahan
+ini mencakup 31 kelompok pada 3 suite; bukan pengulangan seluruh suite historis.
+Seluruh database otomatis terpisah dari data utama/manual dan dibersihkan.
+API pada route kompatibilitas root Apache tanpa sesi mengembalikan 401.
+Rincian, batas data, desain kelas dan lokasi artefak:
+[Beranda Volunteer](BERANDA-VOLUNTEER.md). Tidak ada migrasi atau mutasi
+data pengguna; pengujian manual tetap dijeda. Batas platform berikut tetap berlaku.
+
+## Notifikasi pada sidebar dan riwayat kosong — 25 Desember 2026 (riwayat revisi)
+
+Permintaan berikutnya memindahkan Notifikasi dari header ke sidebar Volunteer,
+Organizer dan Admin. Badge merah tetap menampilkan jumlah tepat, disembunyikan
+saat nol, dan memakai nama aksesibel pada tautan; ikon/badge dekoratif tidak
+dibaca dua kali. Menu aktif memakai aria-current, latar dan garis bawah.
+Header hanya memuat foto/inisial, username dan role statis. Partial PHP dan
+renderer JavaScript memakai urutan yang sama; refresh count tidak membuat ulang
+menu atau mengunduh ulang foto yang versinya sama. Display disiapkan sekali
+pada navigasi PHP dan dipakai kembali oleh header, tanpa query tambahan.
+
+Penambahan menu kedelapan membuat label Admin terlalu sempit pada mobile dengan
+teks 200%. Bilah Admin kini memakai grid dua baris/empat kolom, tetap mengikuti
+urutan DOM, dengan ruang gulir untuk fokus di atas bilah. Sidebar desktop tetap
+dapat digulir pada layar pendek. Volunteer/Organizer mempertahankan bilah satu
+baris dan submenu Organizer tetap mengambang sehingga tombol tidak terdorong.
+Ikon lonceng memakai ukuran yang sama dengan ikon sidebar lain. Tidak ada
+role menu/menubar atau pengambilalihan tombol panah pada tautan navigasi.
+
+Pada riwayat kosong, tombol Lihat kegiatan tersedia dihapus. Pesan kosong tetap
+ada; ketika hanya filter yang kosong, Tampilkan semua riwayat tetap tersedia.
+Data, kriteria, filter, sertifikat dan mutasi notifikasi tidak berubah.
+
+Verifikasi: notifications **8**, history **14**, sidebar **17**, home **6** dan
+categories **8** kelompok lulus (53 kelompok pada 5 suite). Suite sidebar kini
+mencakup **33 halaman/keadaan**: 8 Volunteer, 16 Organizer dan 9 Admin, termasuk
+halaman Notifikasi pada semua peran. Pemeriksaan membandingkan urutan, koordinat
+dan ukuran seluruh tombol pada PHP/JS, tanpa JavaScript, teks 200%, viewport
+320/390/1280 px dan desktop pendek, termasuk klik tautan, submenu dan Keluar.
+Suite notifikasi memeriksa badge di sidebar, tidak ada salinan pada header,
+active/current, angka di atas 99, fokus, batas viewport, native tanpa JS, refresh
+dan respons usang. Screenshot mobile Volunteer/Admin diperiksa visual; axe
+lulus dalam suite terkait. Sintaks PHP/JS serta diff juga diperiksa. Tidak ada
+migrasi atau perubahan data utama/manual; seluruh suite memakai database uji
+terpisah. Hasil otomatis tidak mengubah hasil UAT manual yang sedang dijeda.
+
+## Notifikasi kembali ke header — revisi terakhir 25 Desember 2026
+
+Pengguna membatalkan penempatan Notifikasi pada sidebar setelah melaporkan posisi
+Organizer dekat Keluar dan perbedaan saat membuka Profil. Penyebab posisi bawah
+adalah nav-group Organizer yang memakai ruang fleksibel sebelum item baru.
+Kondisi kode diperbaiki dengan menghapus item/partial sidebar Notifikasi dan
+mengembalikannya ke account-header.php serta renderer JS untuk ketiga peran.
+Admin kembali tujuh item pada satu bilah mobile. Riwayat kosong tetap tanpa
+tombol Lihat kegiatan tersedia, sesuai perubahan sebelumnya.
+
+Header selalu memiliki satu tautan Notifikasi di sebelah identitas statis, satu
+SVG lonceng dan badge. Count nol hanya menyembunyikan badge, tidak menghilangkan
+ikon/link. Refresh mempertahankan node yang sama dan fokus, serta mempertahankan
+header saat koneksi gagal. Jika markup lama hanya berisi identitas, refresh
+memulihkan link. pageshow persisted menangani pemulihan Back/Forward cache.
+Ikon Profil/Dashboard/Monitoring renderer JavaScript disamakan dengan PHP;
+sebelumnya Dashboard/Monitoring pada Profil Admin memakai ikon daftar/jam.
+
+Versi CSS/JS bersama disamakan menjadi 20261225-header pada 15 HTML/template.
+Pemeriksaan HTTP awal shell HTML Apache belum memiliki Cache-Control; sekarang
+public/.htaccess memberi no-store pada home/profile/kegiatan/kegiatan-detail.
+PHP sudah no-store melalui bootstrap. Delapan URL root/public masing-masing
+menghasilkan 200/no-store; metadata bukti di
+tmp/sidebar-tests/apache-cache-headers.json. Aturan tidak menonaktifkan cache
+aset CSS/JS/font. Halaman yang sudah terbuka sebelum revisi perlu dimuat ulang
+sekali untuk menjalankan kode baru. Ini mengurangi penggunaan HTML dengan versi
+aset lama; cache browser pengguna pada screenshot tidak diperiksa langsung,
+sehingga penyebab perbedaan screenshot tidak diklaim terbukti hanya cache.
+
+Hasil terbaru: sidebar **20 kelompok/33 halaman-keadaan** (8 Volunteer,
+16 Organizer, 9 Admin), notifications **8**, history **14**, home **6** dan
+categories **8** lulus: **56 kelompok pada 5 suite**, tanpa menghitung ulang
+percobaan sebelumnya. Sidebar kini memeriksa keberadaan/ukuran ikon semua menu,
+satu header/link/SVG/badge, versi aset identik pada setiap halaman PHP/JS,
+perpindahan Beranda → Profil → Notifikasi → Back/Forward/reload, serta menu
+tanpa JavaScript. Urutan/koordinat/ukuran tombol, submenu, Keluar dan tampilan
+320/390/1280 px, teks 200% dan desktop pendek tetap diperiksa. Notifications
+menguji angka di atas 99, fokus, native, kegagalan refresh yang tidak menghapus
+ikon serta pemulihan link yang dihapus sebagai simulasi markup lama.
+Sintaks PHP/JS dan diff lulus. Tidak ada migrasi/perubahan data utama atau manual;
+seluruh fixture otomatis terpisah dan dibersihkan. Hasil UAT manual tetap dijeda.
+
+## Satu Beranda Admin tanpa menu Dashboard — 25 Desember 2026
+
+Permintaan berikutnya menghapus menu Dashboard yang menduplikasi logo Beranda.
+Penghapusan diterapkan pada admin-navigation.php dan renderer volunova-app.js
+agar menu tidak muncul kembali saat membuka Profil. Enam menu Admin sekarang
+Beranda, Profil, Publikasi, Pengguna, Monitoring dan Keluar. Logo Beranda menjadi
+satu-satunya tautan sidebar ke admin.php dan memakai active/aria-current saat
+halaman ringkasan dibuka. Judul, breadcrumb, tautan kembali dan pesan gagal kini
+memakai Beranda Admin/Beranda. Ringkasan data, antrean dan aturan publikasi tetap
+dipertahankan; nama internal class/berkas lama tidak perlu dimigrasikan.
+
+Versi aset bersama diperbarui seragam menjadi 20261225-admin-home pada 15
+HTML/template. No-store HTML/PHP dari revisi sebelumnya tetap berlaku. Suite
+sidebar lulus 20 kelompok/33 halaman-keadaan, termasuk semua tujuan menu Admin,
+Profil JavaScript, halaman PHP, Notifikasi, native tanpa JS, Back/Forward/reload,
+viewport 320/390/1280 px dan teks 200%. Setiap pemeriksaan Admin menegaskan
+urutan enam menu, tidak ada Dashboard dan hanya satu tautan sidebar ke admin.php.
+Suite publication lulus 25 kelompok, termasuk Beranda aktif, antrean Publikasi
+terpisah, tautan kembali, axe dan keputusan publikasi. Total revisi ini 45
+kelompok pada dua suite, tanpa mengklaim pengulangan seluruh suite historis.
+Sintaks PHP/JS serta diff diperiksa; data utama/manual dan hasil UAT tidak diubah.
+
+## Beranda Organizer dan tiga submenu Kegiatan — 25 Desember 2026
+
+Pilihan pengguna diterapkan sebagai banner hijau tanpa media, enam kegiatan
+terbaru dibuat, lima filter publikasi dan angka pending/accepted terpisah.
+Tidak ada pesan sukses/menunggu persetujuan buatan. Jadwal memakai waktu DB
+tanpa mengubah lifecycle. Kartu article memakai header/content/footer, teks
+di-escape dan tanpa kolom gambar. Filter menggunakan tombol native aria-pressed
+serta garis bawah, memperbarui URL; snapshot read-only memfilter sebelum LIMIT
+dan mengagregasi hanya enam ID milik sesi. Error/akun kosong/filter kosong
+dibedakan; retry tidak memalsukan angka nol.
+
+Sidebar PHP/JS menampilkan Kegiatan dengan Tambah Kegiatan, Kegiatan Saya dan
+Buka Daftar Kegiatan dalam urutan DOM yang sama. Tiga link native dapat
+difokuskan; submenu mengambang di atas bilah mobile dan scroll pada layar
+pendek tanpa menggeser tombol utama/Keluar. Header/notifikasi serta enam menu
+Admin tetap ada. Versi aset menjadi 20261225-organizer.
+
+Lima suite lulus: organizer-home 4, organizer 16, sidebar 20/33 keadaan, home 6,
+roles 18 = 64 kelompok. Suite baru memeriksa izin/metode/validasi/filter,
+kepemilikan/legacy/deleted, urutan/limit, count/status WIB/whitelist, sebelas
+tabel tidak berubah sesudah GET, URL/reload/Back/Forward, respons usang,
+parameter berulang, native, tiga tujuan link, retry dan keadaan kosong/gagal.
+Axe lulus pada normal, invalid, gagal, akun kosong serta filter kosong. Layout
+320/390/768/1280 px dan teks 200% diuji. Suite sidebar memeriksa fokus seluruh
+submenu pada tiap viewport/halaman, bukan hanya tautan pertama. Screenshot
+desktop/mobile diperiksa visual; bukti di tmp/organizer-home-tests/. Route root
+Apache tanpa sesi menghasilkan 401 JSON. Sintaks PHP/JS dan diff diperiksa.
+Tidak ada migrasi/perubahan data utama/manual atau hasil UAT.
+Rincian dan model kelas: [Beranda Organizer](BERANDA-ORGANIZER.md).
+
+## Verifikasi KTM ? 25 Desember 2026
+
+Profil Volunteer/Organizer menyediakan tautan Kelola verifikasi akun menuju
+formulir multipart native. Input berlabel/help/required, konfirmasi kepemilikan,
+pratinjau lokal dengan object URL yang dibebaskan dan tombol batal; tidak ada
+unggahan saat memilih foto. Simpan mengunci tombol setelah submit valid.
+Tanpa JS, pengajuan dan keputusan Admin tetap dapat dikirim. Alasan penolakan
+wajib di server; peningkatan JS menambahkan required ketika memilih Tolak.
+
+Admin melihat foto pending dan nama/NIM/kampus terbatas untuk peninjauan.
+Pemilik/Admin tidak dapat mengambil gambar setelah approved/rejected atau
+superseded; foto dihapus atomik dengan audit/notifikasi. GET tetap read-only.
+Perubahan profil nyata membatalkan pending; tanda verifikasi tetap tidak
+membatasi akses fitur akun aktif. Migrasi 014 mereset verifikasi lama sekali.
+
+Enam suite lulus, total 92 kelompok: verification 8, accounts 14, notifications 8,
+sidebar 20/35 keadaan, users 17, registration 25. Axe serta 320/390/768/1280 px,
+teks 200%, no-JS, preview/batal, form Admin dan urutan/posisi sidebar lintas
+halaman diuji. Screenshot diperiksa; KTM sintetis berhasil didekode oleh browser.
+20 file PHP dan 6 file JS terkait lulus sintaks. Bukti fitur baru berada pada
+tmp/ktm-verification-tests/. Kegagalan awal assertion test tipe angka string
+diperbaiki pada fixture, lalu suite lulus. Assertion Dashboard lama pada users
+juga diselaraskan ke Beranda sesuai UI terbaru; run ulang lulus.
+
+Migrasi utama/manual dilakukan setelah backup terverifikasi restore; seluruh
+data domain lama dipertahankan. Utama mereset 1 akun verified Volunteer/Organizer,
+manual 0. Ulang migrasi tidak berubah. Hasil UAT/sesi manual tetap dijeda.
+Rincian arsitektur, privasi dan batas penghapusan: [Verifikasi KTM](VERIFIKASI-KTM.md).
+
+## Menu Kegiatan Volunteer ? 25 Desember 2026
+
+Sidebar Volunteer PHP/JS kini berurutan Beranda, Profil, Kegiatan, Riwayat,
+Keluar. Kegiatan menuju katalog langsung, tanpa dropdown. Katalog interaktif,
+detail dan katalog PHP menandai Kegiatan dengan aria-current=page serta garis
+bawah. Pohon navigasi tetap satu untuk desktop dan bilah bawah; ikon memakai
+aset SVG yang sudah ada. Versi aset bersama 20261225-volunteer-nav konsisten
+pada seluruh shell HTML/template PHP agar renderer lama tidak mengembalikan
+menu sebelumnya saat pindah halaman.
+
+Sidebar 20 kelompok/35 keadaan, home 6, categories 8: 34 kelompok lulus di
+Edge headless. Meliputi urutan/tujuan/penanda aktif, posisi/ukuran ikon lintas
+halaman/peran, 320/390/1280 piksel, layar pendek dan teks 200%, klik setiap menu,
+fallback PHP tanpa JS, notifikasi/header dan logout. Beranda/katalog juga
+melewati axe dan pemeriksaan kategori/pencarian. Sintaks PHP/JS dan whitespace
+lulus. Tidak ada migrasi, perubahan data utama/manual atau hasil UAT.
+
+## Penyelarasan status selesai ? 25 Desember 2026
+
+ActivityStatus menjadi satu aturan pembacaan untuk kegiatan aktif/disetujui
+pada batas COALESCE(selesai_at,mulai_at) <= waktu DB. Monitoring memakai ekspresi
+sama untuk kartu ringkasan, daftar/detail dan filter sebelum paginasi. Beranda
+Admin menambah hitungan Kegiatan selesai dan mengurangi Aktif yang sudah berakhir.
+Organizer menampilkan Selesai pada beranda/list/detail; katalog/search/PHP
+Volunteer tidak lagi mencantumkan kegiatan berakhir. Detail arsip tetap dapat
+dibuka dari Riwayat, dengan status Selesai dan sertifikat yang masih aktif.
+Status ditulis sebagai teks, dengan dl/dt/dd untuk informasi/ringkasan.
+
+14 suite lulus, total 211 kelompok. Suite activity-status baru (7 kelompok)
+memeriksa batas waktu sebelum/tepat/sesudah, fallback tanpa selesai, status
+publikasi, completed historis, deleted, pemilik/legacy, konsistensi count/filter,
+14 tabel tetap sama dan tampilan tiga peran. Regresi monitoring/users/home/
+organizer-home/search/registration/awards/attendance/categories/history/publication/
+review/organizer lulus. Axe, mobile, teks 200% dan native tanpa JS tercakup pada
+suite terkait. Screenshot diperiksa; sintaks 9 PHP/5 JS dan whitespace lulus.
+Pemeriksaan data manual E2E kini menghasilkan Total 3/Draft 1/Aktif 1/Selesai 1,
+Organizer Selesai, tidak ada di katalog/beranda Volunteer dan sertifikat active
+pada Riwayat. Seluruh data utama/manual tetap sama sebelum/sesudah pembacaan.
+Tidak ada migrasi atau perubahan hasil UAT terdahulu. Server manual tetap mati.
+Panduan: [Status Kegiatan](STATUS-KEGIATAN.md).
 
 ## Batas verifikasi
 

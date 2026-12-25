@@ -37,11 +37,12 @@ riwayat keputusan tersimpan. Catatan batas tahap awal berikut bersifat historis.
 ## Cara menggunakan
 
 1. Login menggunakan akun yang sudah memilih peran Organizer.
-2. Dari Ruang Organizer di beranda, pilih **Tambah Kegiatan**, atau buka
+2. Dari banner Organizer di beranda, pilih **Tambah Kegiatan**, atau buka
    **Kegiatan Saya** lalu pilih tombol tambah.
-   Pada sidebar, **Kegiatan Saya** kini menjadi tombol buka/tutup submenu;
-   setelah diklik, hanya opsi **Tambah Kegiatan** yang ditampilkan. Tombol
-   Kegiatan Saya di beranda tetap membuka daftar kegiatan milik akun.
+   Pada sidebar, tombol **Kegiatan** membuka **Tambah Kegiatan**, **Kegiatan Saya**
+   dan **Buka Daftar Kegiatan**. Yang terakhir menuju katalog umum, sedangkan
+   **Lihat semua kegiatan saya** di beranda menuju daftar milik akun. Lihat
+   [Beranda Organizer](BERANDA-ORGANIZER.md).
 3. Isi judul, ringkasan, deskripsi, lokasi, kuota, dan waktu mulai. Waktu selesai
    serta batas pendaftaran bersifat opsional.
 4. Tekan **Simpan sebagai draft**. Setelah berhasil, detail draft milik akun

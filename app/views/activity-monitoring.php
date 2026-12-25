@@ -14,7 +14,8 @@ $monitorUrl = static fn (array $overrides = []) => 'admin-monitoring.php?' . htt
   <title><?= $activity ? 'Detail Monitoring Kegiatan' : 'Monitoring Kegiatan' ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
   <link rel="stylesheet" href="assets/css/volunova-monitoring.css">
   <script src="assets/js/volunova-activity-search.js" defer></script>
@@ -22,7 +23,7 @@ $monitorUrl = static fn (array $overrides = []) => 'admin-monitoring.php?' . htt
 <body class="app-page">
   <?php require __DIR__ . '/admin-navigation.php'; ?>
   <main class="main"><div class="container">
-    <p class="crumb"><a href="admin.php">Dashboard Admin</a> &rsaquo; <?= $activity ? '<a href="' . escapeHtml($monitorUrl()) . '">Monitoring Kegiatan</a> &rsaquo; Detail' : 'Monitoring Kegiatan' ?></p>
+    <p class="crumb"><a href="admin.php">Beranda Admin</a> &rsaquo; <?= $activity ? '<a href="' . escapeHtml($monitorUrl()) . '">Monitoring Kegiatan</a> &rsaquo; Detail' : 'Monitoring Kegiatan' ?></p>
     <h1 id="main-content" tabindex="-1"><?= $activity ? 'Detail Monitoring Kegiatan' : 'Monitoring Kegiatan' ?></h1>
     <?php if (!$result['ok']): ?>
       <p class="alert" role="alert"><?= escapeHtml($result['message']) ?></p>

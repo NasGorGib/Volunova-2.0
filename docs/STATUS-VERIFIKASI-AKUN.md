@@ -1,5 +1,11 @@
 # Aktivasi, Nonaktivasi, dan Verifikasi Akun oleh Admin
 
+**Pembaruan 25 Desember 2026:** verifikasi kini memerlukan pengajuan foto KTM,
+peninjauan Admin dan alasan penolakan. Foto dihapus setelah keputusan.
+Verifikasi lama Volunteer/Organizer wajib diajukan ulang sesuai pilihan pengguna.
+Lihat [Verifikasi KTM](VERIFIKASI-KTM.md) untuk aturan terkini. Uraian 10 Desember
+di bawah merupakan riwayat fondasi awal; aktivasi/nonaktivasi tetap berlaku.
+
 Implementasi 10 Desember 2026 melanjutkan Manajemen Pengguna FR-15 serta
 skenario #15 dan #18 SRS. Sumber membahas pengelolaan pengguna dan status
 verifikasi, tetapi belum merinci aturan nonaktivasi atau bukti identitas.
