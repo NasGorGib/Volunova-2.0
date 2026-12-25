@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Notification.php';
 class RegistrationReviewException extends RuntimeException
 {
     public string $reason;
@@ -93,14 +94,14 @@ class RegistrationReview
                 throw new RegistrationReviewException('ROLE_FORBIDDEN', 'Tindakan hanya tersedia untuk Organizer.', 403);
             }
             // All submit/review/publication mutations use the same activity lock first.
-            $statement = $this->conn->prepare('SELECT organizer_id, status, publication_status FROM activities WHERE id = ? FOR UPDATE');
+            $statement = $this->conn->prepare('SELECT organizer_id, status, publication_status, judul FROM activities WHERE id = ? FOR UPDATE');
             $statement->bind_param('i', $activityId);
             $statement->execute();
             $activity = $statement->get_result()->fetch_assoc();
             if (!$activity || (int) $activity['organizer_id'] !== $organizerId) {
                 throw new RegistrationReviewException('ACTIVITY_NOT_FOUND', 'Kegiatan tidak ditemukan pada akun Anda.', 404);
             }
-            $statement = $this->conn->prepare('SELECT id, activity_id, status, review_version, reviewed_at, reviewed_by, rejection_reason FROM activity_registrations WHERE id = ? AND activity_id = ? FOR UPDATE');
+            $statement = $this->conn->prepare('SELECT id, activity_id, user_id, status, review_version, reviewed_at, reviewed_by, rejection_reason FROM activity_registrations WHERE id = ? AND activity_id = ? FOR UPDATE');
             $statement->bind_param('ii', $registrationId, $activityId);
             $statement->execute();
             $registration = $statement->get_result()->fetch_assoc();
@@ -128,6 +129,9 @@ class RegistrationReview
             $statement->bind_param('i', $registrationId);
             $statement->execute();
             $updated = $statement->get_result()->fetch_assoc();
+            Notification::record($this->conn, (int) $registration['user_id'], 'review:' . $registrationId . ':' . ($version + 1),
+                $decision === 'accepted' ? 'Pendaftaran diterima' : 'Pendaftaran ditolak',
+                'Organizer telah meninjau pendaftaran Anda pada kegiatan: ' . $activity['judul'] . '. Buka detail untuk melihat keputusan dan keterangannya.', 'volunova-kegiatan-detail.html?id=' . $activityId);
             $this->conn->commit();
             // No counter is decremented: pending/accepted reserve one seat; rejected releases it.
             return $this->decisionSnapshot($updated);

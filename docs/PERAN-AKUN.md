@@ -60,7 +60,8 @@ beranda untuk memeriksa hasil tersimpan.
 | Volunteer | Beranda, profil, daftar/detail kegiatan, pengajuan pendaftaran setelah profil lengkap, dan Riwayat kegiatan diterima yang sudah berakhir. |
 | Organizer | Beranda, profil, daftar/detail umum, tambah kegiatan draft, Kegiatan Saya, serta daftar/keputusan pendaftar miliknya. Pengajuan pendaftaran kegiatan ditolak oleh server. |
 
-Menu Riwayat dan Rekomendasi kini tersedia untuk Volunteer. Peringkat telah
+Menu Riwayat tersedia untuk Volunteer. Rekomendasi Kegiatan dihapus atas
+permintaan pengguna 24 Desember 2026. Peringkat telah
 dihapus bersama XP; leaderboard, reward, dan Bagikan Pencapaian dikeluarkan
 dari rencana pengguna pada 10 Desember 2026. Ruang Organizer menyediakan Tambah Kegiatan dan
 Kegiatan Saya. Publikasi kini diajukan dari detail kegiatan untuk ditinjau Admin.

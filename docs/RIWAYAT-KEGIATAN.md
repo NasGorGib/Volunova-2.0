@@ -16,8 +16,10 @@ yang digunakan Organizer untuk audit koreksi.
 5. Pilih **Detail kegiatan** untuk melihat informasi kegiatan dan kehadiran
    milik akun yang sama.
 
-Jika kosong, tersedia tautan ke daftar kegiatan. Jika filter tidak memiliki
-hasil, tersedia tautan menampilkan semua riwayat. Filter tidak valid dapat
+Revisi pengguna 25 Desember 2026: riwayat kosong hanya menampilkan pesan kosong;
+tombol **Lihat kegiatan tersedia** dihapus. Jika filter tidak memiliki hasil
+namun akun memiliki riwayat lain, tersedia tautan menampilkan semua riwayat.
+Filter tidak valid dapat
 direset; gangguan pemuatan menyediakan tautan coba muat ulang. Halaman, filter,
 paginasi, dan logout dapat digunakan tanpa JavaScript.
 

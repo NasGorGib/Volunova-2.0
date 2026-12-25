@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/AccountVerificationRequest.php';
+require_once __DIR__ . '/../support/ActivityStatus.php';
 class AdminUserDirectoryException extends RuntimeException
 {
 }
@@ -20,7 +22,7 @@ class AdminUserDirectory
             $asOf = $this->conn->query('SELECT NOW() AS as_of')->fetch_assoc()['as_of'];
             if ($id !== null) {
                 $statement = $this->conn->prepare("SELECT u.id, u.nama, u.email, u.role, u.created_at, u.account_status, u.account_version, u.verification_status, u.verified_at,
-                    p.user_id AS profile_id, p.nama_lengkap, p.universitas, p.jurusan, p.domisili
+                    p.user_id AS profile_id, p.nama_lengkap, p.nim, p.universitas, p.jurusan, p.domisili
                     FROM users u LEFT JOIN profiles p ON p.user_id = u.id
                     WHERE u.id = ? AND (u.role IS NULL OR u.role IN ('volunteer', 'organizer'))");
                 $statement->bind_param('i', $id); $statement->execute();
@@ -32,12 +34,18 @@ class AdminUserDirectory
                     'jurusan' => $row['jurusan'], 'domisili' => $row['domisili'],
                 ];
                 $summary = $row['role'] === 'volunteer' ? $this->volunteerSummary($id, $asOf)
-                    : ($row['role'] === 'organizer' ? $this->organizerSummary($id) : null);
-                $statement = $this->conn->prepare('SELECT c.action, c.before_status, c.after_status, c.reason, c.created_at, u.nama AS actor_name FROM
+                    : ($row['role'] === 'organizer' ? $this->organizerSummary($id, $asOf) : null);
+                $requests = (new AccountVerificationRequest($this->conn))->history($id);
+                $user['verification_requests'] = $requests;
+                $user['ktm_profile'] = ($requests[0]['status'] ?? '') === 'pending' ? [
+                    'nama_lengkap' => $row['nama_lengkap'], 'nim' => $row['nim'], 'universitas' => $row['universitas'],
+                ] : null;
+                $statement = $this->conn->prepare('SELECT c.action, c.before_status, c.after_status, c.reason, c.created_at, COALESCE(u.nama,\'Sistem\') AS actor_name FROM
                     (SELECT action,before_status,after_status,reason,created_at,actor_id,resulting_version FROM account_status_changes WHERE user_id=?
-                     UNION ALL SELECT action,before_status,after_status,reason,created_at,actor_id,resulting_version FROM account_verification_changes WHERE user_id=?) c
-                    JOIN users u ON u.id=c.actor_id ORDER BY c.resulting_version DESC LIMIT 20');
-                $statement->bind_param('ii', $id, $id); $statement->execute();
+                     UNION ALL SELECT action,before_status,after_status,reason,created_at,actor_id,resulting_version FROM account_verification_changes WHERE user_id=?
+                     UNION ALL SELECT \'policy_reset\',\'verified\',\'unverified\',\'Persyaratan KTM berlaku; pengguna perlu mengajukan verifikasi ulang.\',created_at,NULL,resulting_version FROM account_verification_policy_resets WHERE user_id=?) c
+                    LEFT JOIN users u ON u.id=c.actor_id ORDER BY c.resulting_version DESC LIMIT 20');
+                $statement->bind_param('iii', $id, $id, $id); $statement->execute();
                 $history = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
                 $this->conn->commit();
                 return ['user' => $user, 'summary' => $summary, 'history' => $history, 'filters' => $filters, 'page' => $page];
@@ -62,7 +70,9 @@ class AdminUserDirectory
             if ($filters['status'] !== 'all') {
                 $where .= ' AND account_status = ?'; $parameters[] = $filters['status']; $types .= 's';
             }
-            if ($filters['verification'] !== 'all') {
+            if ($filters['verification'] === 'pending') {
+                $where .= " AND EXISTS (SELECT 1 FROM account_verification_requests v WHERE v.user_id=users.id AND v.status='pending')";
+            } elseif ($filters['verification'] !== 'all') {
                 $where .= ' AND verification_status = ?'; $parameters[] = $filters['verification']; $types .= 's';
             }
             $statement = $this->conn->prepare('SELECT COUNT(*) AS total FROM users' . $where);
@@ -100,7 +110,7 @@ class AdminUserDirectory
         $status = $query['status'] ?? 'all';
         if (!in_array($status, ['all','active','inactive'], true)) throw new AdminUserDirectoryException('Filter status akun tidak valid.', 422);
         $verification = $query['verification'] ?? 'all';
-        if (!in_array($verification, ['all','unverified','verified'], true)) throw new AdminUserDirectoryException('Filter verifikasi tidak valid.', 422);
+        if (!in_array($verification, ['all','unverified','verified','pending'], true)) throw new AdminUserDirectoryException('Filter verifikasi tidak valid.', 422);
         $id = array_key_exists('id', $query) ? $this->integer($query['id'], 1, 4294967295) : null;
         if ($page === false || $id === false) throw new AdminUserDirectoryException('ID pengguna atau halaman tidak valid.', 422);
         return [['q' => $q, 'role' => $role, 'status' => $status, 'verification' => $verification], $page, $id];
@@ -144,12 +154,13 @@ class AdminUserDirectory
             'certificates' => array_map('intval', $statement->get_result()->fetch_assoc())];
     }
 
-    private function organizerSummary(int $userId): array
+    private function organizerSummary(int $userId, string $asOf): array
     {
+        $status = ActivityStatus::sql('activities', $asOf);
         $statement = $this->conn->prepare("SELECT COUNT(*) AS total,
             COALESCE(SUM(publication_status='draft'),0) AS draft, COALESCE(SUM(publication_status='pending'),0) AS pending,
             COALESCE(SUM(publication_status='approved'),0) AS approved, COALESCE(SUM(publication_status='rejected'),0) AS rejected,
-            COALESCE(SUM(status='completed'),0) AS completed FROM activities WHERE organizer_id=? AND deleted_at IS NULL");
+            COALESCE(SUM($status='completed'),0) AS completed FROM activities WHERE organizer_id=? AND deleted_at IS NULL");
         $statement->bind_param('i', $userId); $statement->execute();
         $activities = array_map('intval', $statement->get_result()->fetch_assoc());
         $statement = $this->conn->prepare("SELECT COUNT(*) AS total,

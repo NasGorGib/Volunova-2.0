@@ -12,7 +12,8 @@ class AdminAccountController
         $version = $this->integer($data['version'] ?? null, 0);
         $action = $data['action'] ?? null;
         $token = $data['operation_token'] ?? null;
-        if ($id === false || $version === false || !in_array($action, ['activate','deactivate','verify','unverify'], true)
+        $requestId = array_key_exists('request_id', $data) ? $this->integer($data['request_id'], 1) : null;
+        if ($id === false || $version === false || $requestId === false || !in_array($action, ['activate','deactivate','verify','unverify','reject_verification'], true)
             || !is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) {
             return $this->failure('INVALID_ACTION', 'Data tindakan tidak valid. Buka kembali detail pengguna.', 422);
         }
@@ -21,12 +22,12 @@ class AdminAccountController
             return $this->failure('INVALID_REASON', 'Alasan harus berupa teks yang valid.', 422);
         }
         $reason = trim($reason);
-        if (preg_match_all('/./us', $reason) > 1000 || (in_array($action, ['deactivate','unverify'], true) && $reason === '')) {
-            return $this->failure('INVALID_REASON', 'Alasan nonaktivasi atau pencabutan verifikasi wajib diisi; maksimal 1000 karakter.', 422);
+        if (preg_match_all('/./us', $reason) > 1000 || (in_array($action, ['deactivate','unverify','reject_verification'], true) && $reason === '')) {
+            return $this->failure('INVALID_REASON', 'Alasan nonaktivasi, pencabutan verifikasi, atau penolakan wajib diisi; maksimal 1000 karakter.', 422);
         }
         try {
             return ['ok' => true, 'message' => 'Tindakan telah diproses. Status terbaru tersedia pada detail pengguna.', 'status' => 200]
-                + $this->management->change($adminId, $id, $version, $action, $reason === '' ? null : $reason, $token);
+                + $this->management->change($adminId, $id, $version, $action, $reason === '' ? null : $reason, $token, $requestId);
         } catch (AdminAccountException $error) {
             return $this->failure($error->reason, $error->getMessage(), $error->getCode());
         } catch (Throwable $error) {

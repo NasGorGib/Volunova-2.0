@@ -1,7 +1,7 @@
 <?php
 $activity = $result['activity'] ?? null;
-$isPublicationPage = ($activeAdminPage ?? ($activity ? 'publication' : 'dashboard')) === 'publication';
-$pageTitle = $activity ? 'Tinjau Publikasi Kegiatan' : ($isPublicationPage ? 'Publikasi Kegiatan' : 'Dashboard Admin');
+$isPublicationPage = ($activeAdminPage ?? ($activity ? 'publication' : 'home')) === 'publication';
+$pageTitle = $activity ? 'Tinjau Publikasi Kegiatan' : ($isPublicationPage ? 'Publikasi Kegiatan' : 'Beranda Admin');
 $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
 ?>
 <!DOCTYPE html>
@@ -12,9 +12,10 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
   <title><?= $pageTitle ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
   <link rel="stylesheet" href="assets/css/volunova-organizer.css">
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
+  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
   <script src="assets/js/volunova-publication.js" defer></script>
   <script src="assets/js/volunova-activity-search.js" defer></script>
 </head>
@@ -27,12 +28,12 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
     <?php if ($feedback): ?><p id="publicationFeedback" class="<?= $feedback['ok'] ? 'note' : 'alert' ?>" role="<?= $feedback['ok'] ? 'status' : 'alert' ?>"><?= escapeHtml($feedback['message']) ?></p><?php endif; ?>
     <?php if (!$result['ok']): ?>
       <p class="alert" role="alert"><?= escapeHtml($result['message']) ?></p>
-      <a class="btn btn-outline" href="admin.php">Kembali ke dashboard</a>
+      <a class="btn btn-outline" href="admin.php">Kembali ke Beranda</a>
     <?php elseif ($activity): ?>
       <section class="card detail" aria-labelledby="reviewTitle">
         <h2 id="reviewTitle"><?= escapeHtml($activity['judul']) ?></h2>
         <dl class="info">
-        <?php foreach (['Kategori' => $activity['category_label'], 'Publikasi' => $publicationLabels[$activity['publication_status']], 'Organizer' => $activity['organizer'], 'Tanggal' => $activity['tanggal_label'], 'Waktu' => $activity['waktu_label'], 'Lokasi' => $activity['lokasi'], 'Kuota peserta' => (string) $activity['kuota'], 'Batas pendaftaran' => $activity['batas_pendaftaran_label']] as $label => $value): ?>
+        <?php foreach (['Kategori' => $activity['category_label'], 'Status kegiatan' => ActivityStatus::LABELS[$activity['status']], 'Publikasi' => $publicationLabels[$activity['publication_status']], 'Organizer' => $activity['organizer'], 'Tanggal' => $activity['tanggal_label'], 'Waktu' => $activity['waktu_label'], 'Lokasi' => $activity['lokasi'], 'Kuota peserta' => (string) $activity['kuota'], 'Batas pendaftaran' => $activity['batas_pendaftaran_label']] as $label => $value): ?>
           <dt><?= $label ?></dt><dd><?= escapeHtml($value) ?></dd>
         <?php endforeach; ?>
         </dl>
@@ -54,7 +55,7 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
       <?php if (!$isPublicationPage): ?>
       <div class="actions"><a class="btn btn-outline" href="admin-pengguna.php">Manajemen Pengguna</a><a class="btn btn-outline" href="admin-monitoring.php">Monitoring Kegiatan</a></div>
       <dl class="admin-stats" aria-label="Ringkasan aplikasi">
-        <?php foreach (['users' => 'Total akun', 'activities' => 'Total kegiatan', 'pending' => 'Menunggu Admin', 'active' => 'Kegiatan aktif'] as $key => $label): ?><div><dt><?= $label ?></dt><dd><?= $result['stats'][$key] ?></dd></div><?php endforeach; ?>
+        <?php foreach (['users' => 'Total akun', 'activities' => 'Total kegiatan', 'pending' => 'Menunggu Admin', 'active' => 'Kegiatan aktif', 'completed' => 'Kegiatan selesai'] as $key => $label): ?><div><dt><?= $label ?></dt><dd><?= $result['stats'][$key] ?></dd></div><?php endforeach; ?>
       </dl>
       <?php endif; ?>
       <section aria-labelledby="reviewQueue" id="queueSection">
@@ -70,6 +71,7 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
           <li><article class="card"><h3><?= escapeHtml($item['judul']) ?></h3>
             <p>Organizer: <?= escapeHtml($item['organizer']) ?> · <?= escapeHtml($item['tanggal_label']) ?></p>
             <p>Publikasi: <?= $publicationLabels[$item['publication_status']] ?></p>
+            <p>Status kegiatan: <?= ActivityStatus::LABELS[$item['status']] ?></p>
             <p><?= escapeHtml($item['ringkas']) ?></p>
             <a class="btn btn-green" href="admin.php?id=<?= $item['id'] ?>" aria-label="Tinjau kegiatan: <?= escapeHtml($item['judul']) ?>">Tinjau kegiatan</a>
           </article></li>

@@ -1,5 +1,25 @@
 # Acuan SRS Volunova dan Perbedaan Implementasi
 
+Perbaikan status otomatis 25 Desember 2026 menindaklanjuti permintaan pengguna
+setelah pengujian positif: status aktif/disetujui yang sudah berakhir ditampilkan
+Selesai, termasuk hitungan/filter Admin, beranda/list/detail Organizer, dan
+ringkasan direktori. Katalog/beranda Volunteer menyembunyikannya; Riwayat serta
+sertifikat dipertahankan. Jam DB dan fallback waktu mulai tetap menjadi acuan.
+Lihat [Status Kegiatan](STATUS-KEGIATAN.md). Ini perluasan perilaku FR-03/FR-09/
+FR-16 yang diminta pengguna, bukan aturan otomatis yang disimpulkan dari SRS.
+
+
+Pembaruan terbaru 25 Desember 2026: FR-15/skenario #18 kini mencakup pengajuan
+verifikasi KTM oleh Volunteer/Organizer. Satu foto sisi depan JPG/PNG/WebP 2 MB,
+profil lengkap, peninjauan manual Admin, penolakan wajib alasan dan pengajuan
+ulang. Foto hanya untuk pemilik/Admin saat pending dan dihapus sesudah keputusan
+atau perubahan profil; riwayat tetap tersimpan. Verifikasi lama dicabut sekali
+saat migrasi 014 agar diajukan ulang. Ini keputusan baru pengguna, menggantikan
+pilihan tanpa dokumen pada riwayat 10 Desember. Verifikasi tetap penanda,
+status aktif tetap mengatur akses. Lihat [Verifikasi KTM](VERIFIKASI-KTM.md).
+Ide peta FR-07 dibatalkan pengguna dari rencana aktif pada 25 Desember;
+lokasi tetap teks. SRS sumber tidak diubah.
+
 SRS Word menjadi referensi kebutuhan dan rancangan pengembangan Volunova
 berikutnya. Selisih pada pembacaan awal **dicatat dan ditunda**, sesuai permintaan
 pengguna pada 4 Desember 2026. Pengguna kemudian meminta implementasi Mendaftar
@@ -58,7 +78,45 @@ sedangkan Nonaktif menolak login/sesi lama. Perubahan profil memerlukan
 peninjauan ulang. Riwayat keputusan tersimpan; ubah/hapus akun dan perubahan
 role belum disediakan. Lihat [Status dan Verifikasi Akun](STATUS-VERIFIKASI-AKUN.md).
 
+Permintaan 24 Desember 2026 menambahkan notifikasi persisten dalam aplikasi
+untuk ketiga peran, header identitas akun statis di kanan atas, dan pengubahan
+foto profil. Pengguna memilih tanpa email/push dan JPG/PNG/WebP maksimal 2 MB
+dengan fallback inisial. Sidebar, bahasa Indonesia dan Beranda dipertahankan.
+Notifikasi memperluas feedback NFR-14 serta pengajuan/keputusan pada skenario
+#7; ringkasan akun dan foto mengikuti permintaan produk terbaru, tanpa membuat
+FR baru seolah berasal dari Word. Migrasi 013 menambah user_notifications dan
+user_photos tanpa merekayasa notifikasi historis. Rincian kontrak, kelas dan
+verifikasi: [Notifikasi dan Foto Profil](NOTIFIKASI-FOTO-PROFIL.md).
+
+Revisi navigasi 25 Desember 2026 memindahkan Notifikasi dan badge belum dibaca
+ke sidebar ketiga peran, lalu pengguna membatalkan posisi itu dan meminta
+kembali ke header di sebelah identitas akun. Implementasi terakhir mengikuti
+pengembalian tersebut, dengan ikon/aset yang konsisten pada PHP/JS. Tombol Lihat
+kegiatan tersedia pada riwayat kosong tetap dihapus. Perubahan ini hanya
+presentasi dan navigasi, tanpa mengubah aturan notifikasi atau kriteria FR-19.
+
+Revisi berikutnya menghapus menu Dashboard Admin yang menduplikasi Beranda.
+Ringkasan dan antrean pada admin.php tetap ada dengan nama antarmuka Beranda
+Admin; PHP/JS, breadcrumb dan tautan kembali disamakan. Ini penyederhanaan
+navigasi, bukan penghapusan monitoring, ringkasan atau persetujuan publikasi.
+
+Revisi 25 Desember 2026 memperbarui tampilan beranda Volunteer: banner hijau,
+ringkasan kegiatan mendatang dan enam kegiatan mulai terdekat, serta pencarian
+overlay menuju katalog lengkap. Pilihan terakhir pengguna menunda ilustrasi
+hingga fitur foto kegiatan Organizer dikerjakan; bookmark tidak dibuat.
+Pratinjau ini memakai FR-03/FR-05 yang sudah ada dan bukan pengaktifan kembali
+FR-12 Rekomendasi. Tidak ada migrasi atau perubahan aturan pendaftaran/publikasi.
+Rancangan lokal dan hasil uji: [Beranda Volunteer](BERANDA-VOLUNTEER.md).
+
 ## Lingkup aktif setelah revisi pengguna
+
+Beranda Organizer diperbarui atas pilihan pengguna 25 Desember 2026: banner hijau
+tanpa ilustrasi, enam kegiatan terbaru milik akun dengan filter publikasi dan
+angka menunggu verifikasi/diterima yang terpisah. Dropdown Kegiatan menyediakan
+Tambah Kegiatan, Kegiatan Saya dan Buka Daftar Kegiatan. Pratinjau tetap privat/
+read-only; pembuatan draft dan persetujuan Admin tidak berubah. Rancangan kelas,
+kontrak dan hasil uji: [Beranda Organizer](BERANDA-ORGANIZER.md). Ini bukan
+penambahan FR atau pengaktifan semua fitur gambar referensi.
 
 Pada **10 Desember 2026**, pengguna mengeluarkan fitur berikut dari rencana
 pengembangan Volunova:
@@ -73,6 +131,14 @@ Jangan menghitungnya sebagai kekurangan terhadap rencana aktif, menjadikannya
 opsi pekerjaan berikutnya, atau mengimplementasikannya kembali tanpa keputusan
 baru pengguna. Ini melanjutkan pembatalan sistem XP pada 8 Desember 2026.
 Sertifikat digital tetap termasuk fitur aplikasi.
+
+Pada **24 Desember 2026**, pengguna juga meminta penghapusan **Rekomendasi
+Kegiatan (FR-12)** karena belum relevan untuk dikembangkan. Menu, kartu beranda,
+halaman/API, model, controller dan algoritme rekomendasi dihapus dari aplikasi.
+FR-12 tidak lagi masuk lingkup aktif atau daftar pekerjaan berikutnya. Kategori
+dan filter FR-05 tetap tersedia; data profil, riwayat dan kategori dipertahankan.
+Penjelasan SRS asli serta catatan implementasi/audit lama merupakan riwayat,
+bukan izin untuk menambahkan fitur tersebut kembali.
 
 Nama, nomor, dan uraian fitur tersebut di bagian sumber/diagram berikut tetap
 dipertahankan untuk ketertelusuran SRS asli; dokumen Word/PDF asli tidak diubah.
@@ -134,17 +200,17 @@ implementasi hanya berlaku untuk lingkup yang benar-benar telah dibuat.
 | FR-02 | Registrasi otomatis dari data Google pada login pertama. | **Berbeda:** `register.php` dan `volunova-register.html` menggunakan form manual; setelah berhasil diarahkan ke login. Skenario #2 sendiri masih menjelaskan form manual. |
 | FR-03 | Melihat daftar kegiatan. | **Diimplementasikan sebagai prasyarat pendaftaran:** `kegiatan.php`, `ActivityController`, dan `Activity` mengambil kegiatan active dari MySQL. Daftar menampilkan kuota tersedia, penanda ditutup/penuh, dan pengajuan akun yang login. Akses Guest tetap ditunda. |
 | FR-04 | Mencari kegiatan berdasarkan kata kunci. | **Diimplementasikan 9 Desember 2026:** pencarian judul/ringkasan/Organizer melalui query berparameter pada katalog kegiatan active/approved, dengan hasil kosong dan pemulihan kegagalan. Lihat [Panduan Pencarian](PENCARIAN-KEGIATAN.md). |
-| FR-05 | Filter kegiatan berdasarkan kategori, lokasi, dan tanggal. | **Diimplementasikan dalam batas akses saat ini:** kategori ditambahkan 10 Desember 2026 dan digabung dengan lokasi/tanggal WIB/kata kunci, reset, URL dan fallback GET. Enam kategori tunggal dipilih pengguna; data lama tetap NULL. Akses Guest/UI Admin tidak diperluas untuk menyamakan aktor SRS. Lihat [Kategori dan Rekomendasi](KATEGORI-REKOMENDASI.md). |
+| FR-05 | Filter kegiatan berdasarkan kategori, lokasi, dan tanggal. | **Diimplementasikan dalam batas akses saat ini:** kategori ditambahkan 10 Desember 2026 dan digabung dengan lokasi/tanggal WIB/kata kunci, reset, URL dan fallback GET. Enam kategori tunggal dipilih pengguna; data lama tetap NULL. Akses Guest/UI Admin tidak diperluas untuk menyamakan aktor SRS. Lihat [Kategori dan Filter](KATEGORI-KEGIATAN.md). |
 | FR-06 | Detail meliputi deskripsi, waktu, kuota, dan lokasi. | **Diimplementasikan sebagai prasyarat pendaftaran:** detail diambil dari database melalui `kegiatan.php?id=ID`, termasuk waktu WIB, batas pendaftaran, kuota, dan pengajuan milik akun yang login. Peta tetap belum dibuat. |
-| FR-07 | Peta lokasi kegiatan dan pembukaan navigasi eksternal. | **Ditunda sementara oleh pengguna pada 9 Desember 2026:** halaman detail masih menampilkan lokasi sebagai teks; belum ada peta, koordinat, atau aksi navigasi eksternal. |
+| FR-07 | Peta lokasi kegiatan dan pembukaan navigasi eksternal. | **Dikeluarkan dari rencana aktif oleh pengguna pada 25 Desember 2026** setelah sempat ditunda. Lokasi tetap teks; jangan menambahkan peta/koordinat/navigasi tanpa permintaan baru. |
 | FR-08 | Relawan yang login mendaftar dengan mempertimbangkan kuota. | **Diimplementasikan:** POST memeriksa sesi, CSRF, ID, profil lengkap, status/waktu kegiatan, duplikasi, dan kuota. Transaksi mengunci kegiatan dan menyimpan pending. Pending/accepted sama-sama memakai kuota sesuai pilihan pengguna. Status terlihat lagi setelah reload. Sejak 6 Desember 2026 hanya akun berperan Volunteer yang dapat mengajukan; Organizer ditolak oleh server. |
 | FR-09 | Penyelenggara membuat, mengubah, menghapus kegiatan. | **Diimplementasikan dalam batas pilihan pengguna:** tambah, lihat, ubah/hapus draft atau rejected milik akun, serta perbaikan dan pengajuan ulang. Pending/approved/active/completed dikunci; semua riwayat pendaftaran menghalangi ubah/hapus. Keputusan disimpan melalui snapshot audit, penghapusan menyembunyikan baris. Publikasi tetap memerlukan Admin. Notifikasi eksternal belum dibuat. Lihat [Manajemen Kegiatan](MANAJEMEN-KEGIATAN.md). |
 | FR-10 | Penyelenggara memverifikasi kehadiran peserta. | **Diimplementasikan:** Organizer pemilik mencatat Hadir/Tidak hadir untuk peserta accepted setelah waktu selesai (fallback mulai), dapat mengoreksi dengan versi/audit. Volunteer melihat hasil sendiri. Terpisah dari penerimaan pada skenario #8. |
 | FR-11 | Sertifikat digital bagi peserta yang menyelesaikan kegiatan. | **Diimplementasikan:** penghargaan/snapshot dan unduhan PDF privat otomatis setelah accepted/Hadir pada kegiatan approved yang sudah berakhir. Dicabut/dipulihkan mengikuti koreksi, tanpa XP; aturan 100 XP sebelumnya dibatalkan pengguna. |
-| FR-12 | Rekomendasi berdasarkan preferensi, histori, dan lokasi. | **Tahap pertama 10 Desember 2026:** Volunteer menerima maksimal 12 kandidat yang masih bisa didaftari, diurutkan menurut teks domisili, kategori riwayat Hadir valid, lalu jadwal/ID. Alasan dan fallback ditampilkan; akses privat, GET read-only. Pengguna memilih tanpa preferensi baru, sehingga minat eksplisit pada sumber tetap ditunda. Lihat [Kategori dan Rekomendasi](KATEGORI-REKOMENDASI.md). |
+| FR-12 | Rekomendasi berdasarkan preferensi, histori, dan lokasi. | **Dihapus dari aplikasi dan lingkup aktif atas permintaan pengguna 24 Desember 2026.** Implementasi tahap pertama 10 Desember sudah dihapus, termasuk menu, halaman/API dan algoritme. Kategori/filter tetap digunakan untuk FR-05. Definisi sumber dipertahankan untuk ketertelusuran; bukan backlog aktif. |
 | FR-13 | Leaderboard berdasarkan XP. | **Dihapus dari rencana oleh pengguna 10 Desember 2026.** XP/menu Peringkat sudah dihapus sebelumnya. Bukan backlog; definisi sumber dipertahankan sebagai catatan. |
 | FR-14 | Penukaran XP menjadi reward. | **Dihapus dari rencana oleh pengguna 10 Desember 2026.** Penukaran/katalog reward bukan backlog dan tidak akan ditambahkan dalam lingkup aktif. |
-| FR-15 | Admin melihat dan mengelola pengguna. | **Tahap kedua 10 Desember 2026:** direktori/detail/ringkasan dan filter peran/status/verifikasi; Admin mengaktifkan/menonaktifkan akun non-Admin serta memberi/mencabut verifikasi lewat peninjauan profil, dengan alasan/audit/versi dan pencabutan sesi. Verifikasi hanya penanda sesuai pilihan pengguna, tanpa unggah/pengajuan baru. Perubahan profil membatalkan tanda. Ubah/hapus akun, perubahan role dan pembuktian identitas lewat dokumen belum disediakan. Lihat [Status dan Verifikasi Akun](STATUS-VERIFIKASI-AKUN.md). |
+| FR-15 | Admin melihat dan mengelola pengguna. | **Tahap kedua 10 Desember 2026:** direktori/detail/ringkasan dan filter peran/status/verifikasi; Admin mengaktifkan/menonaktifkan akun non-Admin serta memberi/mencabut verifikasi lewat peninjauan profil, dengan alasan/audit/versi dan pencabutan sesi. Revisi 25 Desember: wajib pengajuan KTM sisi depan dan keputusan Admin, penolakan beralasan/pengajuan ulang; foto dihapus setelah keputusan. Verifikasi lama wajib diajukan ulang sekali (migrasi 014). Verifikasi tetap penanda, perubahan profil membatalkan tanda/pengajuan pending. Ubah/hapus akun dan perubahan role belum disediakan. Lihat [Verifikasi KTM](VERIFIKASI-KTM.md). Lihat [Status dan Verifikasi Akun](STATUS-VERIFIKASI-AKUN.md). |
 | FR-16 | Admin memonitor seluruh kegiatan. | **Diimplementasikan tahap read-only pada 10 Desember 2026:** halaman Monitoring terpisah menampilkan daftar/detail kegiatan belum dihapus, pencarian judul/ringkasan, filter Organizer/publikasi/lifecycle/tanggal mulai WIB, paginasi, serta hitungan pengajuan/kuota, kehadiran accepted dan sertifikat. Snapshot/waktu DB konsisten; tidak ada mutasi. Monitoring infrastruktur tidak menjadi isi skenario #16 yang sebenarnya memantau kegiatan. Lihat [Monitoring Kegiatan](MONITORING-KEGIATAN.md). |
 | FR-17 | Admin menambah, mengubah, dan menghapus reward. | **Dihapus dari rencana oleh pengguna 10 Desember 2026.** Modul manajemen reward bukan backlog. |
 | FR-18 | Penyelenggara melihat peserta kegiatan miliknya. | **Diimplementasikan:** daftar/detail pengajuan kegiatan milik Organizer, filter status, paginasi, identitas/profil terbatas, dan keputusan diterima/ditolak. FR-18 bukan skenario #18. |
@@ -249,6 +315,11 @@ Rujukan: Class Diagram tertanam; Lampiran B.2-B.4.
   dikeluarkan dari rencana pengguna pada 10 Desember 2026.
   Diagram implementasi tambahan
   tersedia pada panduan pendaftaran; diagram asli Word tidak diubah.
+- Perluasan 24 Desember 2026 menambah model Notification/ProfilePhoto,
+  controller masing-masing, serta tabel user_notifications dan user_photos.
+  Notification terkait users sebagai penerima, ProfilePhoto memiliki satu
+  gambar per users; diagram implementasi tambahan berada pada panduan fitur
+  baru. Perubahan ini tidak mengubah diagram sumber Word secara diam-diam.
 
 ## Antarmuka, integrasi, dan batasan lingkup
 
@@ -275,7 +346,7 @@ Rujukan: Lingkungan Operasi; Batasan Perangkat Lunak/Sistem; Kebutuhan Lain-Lain
 | --- | --- | --- |
 | Akses Guest | Tabel profil dan Antarmuka Pengguna membolehkan daftar/detail/lokasi tanpa login; sebagian daftar aktor skenario dan diagram berbeda. Kode daftar/detail memakai `Volunova.init()` yang mengalihkan Guest ke login. | Pertahankan penjaga sesi saat ini; catat kebutuhan akses publik untuk pekerjaan terkait. |
 | Kelengkapan profil | Kode mewajibkan nama lengkap, NIM, universitas, jurusan, telepon, dan domisili sebelum mendaftar. SRS menargetkan khalayak umum dan tidak menyebut kewajiban NIM pada FR-08. | Jangan menghapus atau melonggarkan validasi profil sekarang. |
-| Role dan verifikasi akun | SRS memuat role/status verifikasi dalam pengelolaan Admin. Volunteer/Organizer dipilih satu kali; Admin dibuat lewat CLI. Direktori dan aktivasi/nonaktivasi kini tersedia; verifikasi dipilih pengguna sebagai penanda peninjauan profil, tanpa pembuktian dokumen/email. | Pertahankan role tetap, pemeriksaan status/generasi sesi dari DB, dan pisahkan verifikasi dari status aktif. Jangan membuka pilihan Admin publik atau menyamakan pilihan role/profil terisi dengan verifikasi. |
+| Role dan verifikasi akun | SRS memuat role/status verifikasi dalam pengelolaan Admin. Volunteer/Organizer dipilih satu kali; Admin dibuat lewat CLI. Direktori dan aktivasi/nonaktivasi tersedia. Revisi 25 Desember mewajibkan pengajuan KTM dan peninjauan Admin; foto dihapus setelah keputusan, verifikasi lama wajib diajukan ulang. Peninjauan manual tidak membuktikan verifikasi email atau pemeriksaan ke database kampus. | Pertahankan role tetap, pemeriksaan status/generasi sesi dari DB, dan pisahkan verifikasi dari status aktif. Jangan membuka pilihan Admin publik atau menyamakan pilihan role/profil terisi dengan verifikasi. |
 | Autentikasi | FR-01/02 dan NFR-05 menekankan Google; skenario #1/#2, diagram kelas berpassword, dan kode juga mengenal akun manual. | Pertahankan login/registrasi manual; keputusan kombinasi autentikasi ditunda. |
 | Arah setelah registrasi | Skenario #2 menuju home/index; kode menuju halaman login. | Pertahankan redirect saat ini. |
 | Dua verifikasi | Judul #8 menyebut kehadiran, isi menerima/menolak pendaftar dan mengurangi kuota role; #10 mencatat kehadiran nyata. | Simpan sebagai dua makna terpisah. Keputusan pendaftaran dan pencatatan kehadiran kini diimplementasikan sebagai dua alur terpisah. Kuota satu angka per kegiatan tetap dipertahankan sesuai kode dan pilihan pengguna. |

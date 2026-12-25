@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Notification.php';
 class ActivityRegistrationException extends RuntimeException
 {
     public string $reason;
@@ -30,7 +31,7 @@ class ActivityRegistration
             }
             // Peninjauan Organizer memakai kunci kegiatan yang sama.
             $statement = $this->conn->prepare(
-                'SELECT id, kuota, status, publication_status FROM activities WHERE id = ? FOR UPDATE'
+                'SELECT id, kuota, status, publication_status, organizer_id, judul FROM activities WHERE id = ? FOR UPDATE'
             );
             $statement->bind_param('i', $activityId);
             $statement->execute();
@@ -70,6 +71,8 @@ class ActivityRegistration
             $statement->bind_param('ii', $activityId, $userId);
             $statement->execute();
             $registrationId = (int) $this->conn->insert_id;
+            Notification::record($this->conn, (int) $activity['organizer_id'], 'registration:' . $registrationId, 'Pendaftar baru',
+                'Ada pengajuan pendaftaran baru pada kegiatan: ' . $activity['judul'], 'pendaftar-kegiatan.php?activity_id=' . $activityId . '&registration_id=' . $registrationId);
             $this->conn->commit();
             return ['id' => $registrationId, 'status' => 'pending'];
         } catch (Throwable $error) {

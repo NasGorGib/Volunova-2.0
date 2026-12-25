@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/Notification.php';
 class ParticipationAward
 {
     private mysqli $conn;
@@ -69,6 +70,9 @@ class ParticipationAward
             $statement->bind_param('sissi', $target, $version, $now, $revokedAt, $awardId);
             $statement->execute();
         }
+        Notification::record($this->conn, $userId, 'certificate:' . $registrationId . ':' . $version,
+            $eligible ? ($award ? 'Sertifikat dipulihkan' : 'Sertifikat tersedia') : 'Sertifikat dicabut',
+            'Status sertifikat Anda berubah mengikuti hasil kehadiran kegiatan: ' . $source['judul'], 'riwayat-kegiatan.php');
     }
 
     public function certificateForUser(int $userId, int $id): ?array

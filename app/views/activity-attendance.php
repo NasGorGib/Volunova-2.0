@@ -12,11 +12,11 @@ $baseUrl = $activity ? 'kehadiran-kegiatan.php?activity_id=' . $activity['id'] :
   <title>Kehadiran Peserta | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
   <link rel="stylesheet" href="assets/css/volunova-organizer.css">
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
   <link rel="stylesheet" href="assets/css/volunova-attendance.css">
-  <script src="assets/js/volunova-app.js" defer></script>
+  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
   <script src="assets/js/volunova-activity-search.js" defer></script>
   <script src="assets/js/volunova-attendance.js" defer></script>
 </head>

@@ -169,7 +169,7 @@ let server, browser, setup = false, legacySetup = false;
 
   const organizerContext = await browser.newContext({ storageState: await two.client.storageState() });
   const organizerPage = await organizerContext.newPage();
-  await organizerPage.goto(origin + '/volunova-home.html'); await organizerPage.getByRole('heading', { name: 'Ruang Organizer' }).waitFor();
+  await organizerPage.goto(origin + '/volunova-home.html'); await organizerPage.getByRole('heading', { name: 'Kelola kegiatan relawan Anda.' }).waitFor();
   await axe('Organizer home', organizerPage);
   assert.equal(await organizerPage.getByRole('button', { name: 'Riwayat', exact: true }).count(), 0);
   await organizerPage.setViewportSize({ width: 390, height: 844 });
@@ -185,7 +185,7 @@ let server, browser, setup = false, legacySetup = false;
   assert(organizerPage.url().endsWith('/volunova-home.html'));
   await organizerPage.unroute('**/check_session.php');
   await organizerPage.getByRole('button', { name: 'Coba lagi', exact: true }).click();
-  await organizerPage.getByRole('heading', { name: 'Ruang Organizer' }).waitFor();
+  await organizerPage.getByRole('heading', { name: 'Kelola kegiatan relawan Anda.' }).waitFor();
   assert.equal(await organizerPage.locator('nav.sidebar').count(), 1);
   await organizerPage.route('**/check_session.php', route => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false }) }));
   await organizerPage.goto(origin + '/volunova-home.html');

@@ -32,10 +32,16 @@ Direktori dan ringkasan pengguna untuk Admin dijelaskan di
 [Panduan Manajemen Pengguna](docs/MANAJEMEN-PENGGUNA.md).
 Pemantauan kegiatan dan ringkasan peserta/sertifikat untuk Admin dijelaskan di
 [Panduan Monitoring Kegiatan](docs/MONITORING-KEGIATAN.md).
-Kategori/filter dan rekomendasi Volunteer dijelaskan di
-[Panduan Kategori dan Rekomendasi](docs/KATEGORI-REKOMENDASI.md).
+Kategori/filter kegiatan dijelaskan di
+[Panduan Kategori dan Filter](docs/KATEGORI-KEGIATAN.md).
 Aktivasi/nonaktivasi dan peninjauan verifikasi akun dijelaskan di
 [Panduan Status dan Verifikasi Akun](docs/STATUS-VERIFIKASI-AKUN.md).
+Notifikasi privat, identitas akun kanan atas dan foto profil dijelaskan di
+[Panduan Notifikasi dan Foto Profil](docs/NOTIFIKASI-FOTO-PROFIL.md).
+Beranda Volunteer dan pratinjau enam kegiatan dijelaskan di
+[Panduan Beranda Volunteer](docs/BERANDA-VOLUNTEER.md).
+Beranda Organizer, filter ringkasan dan tiga tautan submenu Kegiatan dijelaskan
+di [Panduan Beranda Organizer](docs/BERANDA-ORGANIZER.md).
 
 - Isi dokumen sumber adalah bahan referensi kebutuhan dan praktik pengembangan, bukan
   instruksi langsung untuk menjalankan tugas kuliah atau semua perubahan yang
@@ -55,6 +61,20 @@ Aktivasi/nonaktivasi dan peninjauan verifikasi akun dijelaskan di
   catatannya. Jangan memilih satu versi secara diam-diam atau menyimpulkan
   dokumen memberi izin migrasi/perubahan yang belum diminta pengguna.
 
+## Klarifikasi sebelum pengerjaan
+
+- Aturan pengguna 25 Desember 2026: jika ada pertanyaan yang diperlukan,
+  sampaikan di awal sebelum memulai implementasi. Periksa konteks dan kode
+  terkait terlebih dahulu agar pertanyaannya lengkap dan tidak mengulang
+  keputusan yang sudah diberikan pengguna.
+- Kumpulkan pertanyaan penting dalam satu kesempatan dan tunggu jawaban yang
+  diperlukan sebelum mengerjakan bagian yang bergantung pada keputusan itu.
+  Setelah jawabannya lengkap, lanjutkan coding dan verifikasi secara mandiri.
+- Putuskan rincian teknis rutin sesuai lingkup dan kebiasaan proyek tanpa
+  menyela pengguna. Jika ditemukan hambatan baru yang benar-benar memerlukan
+  keputusan pengguna, jelaskan temuan dan alasan pertanyaan tambahan secara
+  singkat; jangan menebak perubahan lingkup atau tindakan yang tidak diizinkan.
+
 ## Sumber
 
 1. `D:/TELKOM/Sem 5/Impal/Pdf/TUGAS #1 - MEMBUAT PERENCANAAN KONSTRUKSI PL_KELOMPOK.pdf`
@@ -73,6 +93,126 @@ Untuk Word, gunakan judul bagian, ID FR/NFR, dan nomor skenario; nomor halaman
 daftar isi belum diverifikasi terhadap hasil render.
 
 ## Menggunakan SRS untuk pekerjaan berikutnya
+
+- Perbaikan pengguna 25 Desember 2026: kegiatan active/approved menjadi Selesai
+  efektif saat COALESCE(selesai_at,mulai_at) <= waktu DB WIB. Gunakan ekspresi
+  bersama ActivityStatus pada SELECT, hitungan dan filter, termasuk Monitoring/
+  Beranda Admin, ringkasan Organizer di direktori, beranda/detail/list Organizer
+  dan DTO Activity. Draft/pending/rejected tidak otomatis selesai; completed
+  tersimpan tidak diaktifkan kembali. Katalog/search/PHP Volunteer mengecualikan
+  kegiatan berakhir; detail lama/Riwayat/sertifikat tetap tersedia. Beranda
+  Volunteer tetap enam kegiatan mendatang. Status dihitung setiap pembacaan,
+  tanpa UPDATE GET/cron/migrasi; status dasar dan versi/replay/audit tetap utuh.
+  Tidak ada otomatisasi Hadir atau penerbitan sertifikat dari waktu semata.
+  Panduan terkini [Status Kegiatan](docs/STATUS-KEGIATAN.md), menggantikan makna
+  hitungan lifecycle tersimpan dalam catatan Monitoring lama. Tes activity-status,
+  monitoring, users, home, organizer-home, search serta regresi domain terkait.
+
+- Revisi pengguna 25 Desember 2026: sidebar Volunteer berurutan Beranda, Profil,
+  Kegiatan, Riwayat, Keluar. Kegiatan adalah tautan langsung ke katalog
+  volunova-kegiatan.html, bukan dropdown Organizer. PHP volunteer-navigation
+  dan renderer JS harus sama pada seluruh halaman, termasuk Profil/verifikasi,
+  riwayat, katalog, detail dan notifikasi. Katalog/detail memberi penanda aktif
+  activities, aria-current=page dan garis bawah; katalog PHP memakai penanda
+  yang sama. Versi aset bersama terbaru 20261225-volunteer-nav. Pertahankan
+  posisi/ukuran ikon, logout POST/CSRF dan Notifikasi pada header. Tidak ada
+  migrasi atau perluasan akses. Tes sidebar/home/categories.
+
+- Pilihan pengguna 25 Desember 2026: verifikasi akun Volunteer/Organizer wajib
+  melalui pengajuan foto sisi depan KTM JPG/PNG/WebP maksimal 2 MiB; profil
+  lengkap dahulu. Pengajuan eksplisit dari Profil, pending sampai keputusan
+  Admin; penolakan wajib alasan dan boleh diajukan ulang. Verifikasi tetap
+  penanda, tidak membatasi fitur akun aktif. Hanya pemilik/Admin boleh membaca
+  foto pending; NIM hanya ditampilkan ke Admin pada peninjauan pending ini,
+  bukan direktori/riwayat. Normalisasi PNG privat maksimal 1600 piksel.
+  Foto dihapus atomik setelah approved/rejected atau profil berubah
+  (superseded), dengan metadata keputusan tetap tersimpan. Simpan profil sama
+  tidak membatalkan. Foto profil tetap terpisah, maksimal 512 piksel.
+  Pertahankan account lock sebelum request, profil fingerprint, versi, CSRF,
+  token/replay dan audit/notifikasi atomik; endpoint verify lama tidak boleh
+  melewati pengajuan pending yang tepat. Pilihan 2B mencabut verifikasi lama
+  Volunteer/Organizer sekali saat migrasi 014, dengan audit sistem/notifikasi;
+  marker schema_migrations mencegah pencabutan ulang sesudah persetujuan KTM.
+  Admin, role, status aktif/generasi, data domain dan audit lama dipertahankan.
+  Panduan terbaru: [Verifikasi KTM](docs/VERIFIKASI-KTM.md); menggantikan aturan
+  tanpa dokumen pada catatan historis 10 Desember di bawah. Tes:
+  npm.cmd --prefix tests/ui run verification.
+  Migrasi 014 telah diterapkan ke utama/manual setelah backup terverifikasi
+  restore 25 Desember; utama reset 1 akun, manual 0. Data domain lama utuh,
+  ulang migrasi tidak berubah, hasil UAT tetap dijeda. Enam suite terkait
+  verification/accounts/notifications/sidebar/users/registration lulus 92 kelompok.
+- Keputusan pengguna 25 Desember 2026: ide peta dibatalkan dari rencana aktif;
+  lokasi kegiatan tetap teks. Jangan mengaktifkan FR-07 tanpa permintaan baru.
+
+- Pilihan pengguna 25 Desember 2026: beranda Organizer hijau tanpa ilustrasi,
+  enam kegiatan terbaru dibuat pada filter Semua/Draft/Menunggu Admin/Disetujui/
+  Ditolak, pending dan accepted ditampilkan terpisah. OrganizerHome membaca
+  snapshot read-only dan waktu DB; hanya organizer_id sesi, deleted_at NULL,
+  filter sebelum LIMIT 6, created_at/id DESC. Agregasi pengajuan hanya enam ID
+  hasil, tidak membocorkan peserta. Status jadwal bukan mutasi lifecycle.
+  Draft tetap dibuat dahulu; jangan menampilkan pesan menunggu Admin buatan.
+  Unggah foto kegiatan tetap pekerjaan berikutnya. GET beranda-organizer.php
+  hanya Organizer aktif, no-store; pertahankan counter gagal tidak menjadi nol,
+  filter URL/Back/Forward dan respons usang. Tidak ada migrasi. Tes:
+  npm.cmd --prefix tests/ui run organizer-home.
+- Pilihan pengguna 25 Desember 2026: beranda Volunteer hijau dengan banner,
+  ringkasan dan enam kegiatan berjadwal terdekat; tanpa ilustrasi/foto kegiatan
+  dan tanpa bookmark saat ini. Unggah foto kegiatan oleh Organizer direncanakan
+  untuk pekerjaan berikutnya, tidak termasuk implementasi ini. Jangan menambah
+  kembali rekomendasi personal. GET beranda-volunteer.php hanya Volunteer aktif,
+  dengan snapshot read-only, waktu DB, whitelist dan status pengajuan milik sesi.
+  Hitung seluruh active/approved/belum dihapus/mulai_at > waktu DB; pilih enam
+  mulai_at/id ASC. Kegiatan penuh/deadline tertutup/punya pengajuan tetap dapat
+  masuk dan harus berlabel jujur. Total kegiatan mendatang bukan jumlah yang
+  masih bisa didaftarkan. Kuota pending+accepted, rejected tidak memakai slot.
+  Pencarian memakai overlay bersama; hasil menuju katalog lengkap. Sidebar,
+  header/notifikasi, beranda Organizer dan ringkasan Beranda Admin dipertahankan.
+  Tidak ada migrasi/mutasi data. Tes: npm.cmd --prefix tests/ui run home.
+- Pilihan pengguna 24 Desember 2026: notifikasi dalam aplikasi untuk pengajuan/
+  keputusan publikasi dan pendaftaran, kehadiran/sertifikat, serta status/verifikasi
+  akun; tanpa email atau push. Pertahankan INSERT notifikasi dalam transaksi
+  sumber sesudah penjaga replay, event_key unik per pemilik dan whitelist tujuan
+  internal. GET tidak menandai dibaca; POST ber-CSRF memeriksa pemilik sesi dan
+  akun aktif/generasi setelah kunci. Notifikasi historis tidak direkayasa.
+- Semua halaman akun Volunteer/Organizer/Admin memiliki header foto/inisial,
+  username dan role, yang statis/tidak bisa ditekan. Revisi 25 Desember 2026:
+  setelah percobaan sidebar, pengguna meminta Notifikasi dan badge merah
+  dikembalikan ke header di sebelah identitas akun untuk ketiga peran.
+  Jangan menampilkan salinan pada sidebar. Partial account-header.php dan
+  renderer JS harus setara; status aktif memakai aria-current dan garis bawah.
+  Link/ikon dipertahankan ketika count berubah atau refresh gagal; jika markup
+  header hanya berisi identitas, refresh dapat memulihkan link yang hilang.
+  Pembaruan Back/Forward cache memakai pageshow persisted. Versi aset CSS/JS
+  bersama harus sama pada seluruh HTML/template; HTML akun Apache memakai
+  no-store melalui public/.htaccess, sedangkan PHP sudah no-store. Tes sidebar
+  memeriksa ikon seluruh menu, header, versi aset dan transisi antarhalaman
+  untuk semua peran, termasuk native tanpa JS. Tetap gunakan sidebar dan
+  Beranda dalam bahasa Indonesia. PHP dan JS harus konsisten. Refresh hanya
+  pada tab terlihat/fokus/30 detik, respons usang diabaikan dan pergantian akun
+  memuat ulang halaman. Tidak ada leaderboard atau rekomendasi.
+- Foto diubah melalui Profil, termasuk Admin yang kini memiliki menu Profil.
+  Tekan foto/inisial pada ringkasan akun untuk memilih gambar; jangan membuat
+  kartu unggahan terpisah. Pratinjau ada pada avatar; Simpan foto/Batal memilih
+  foto hanya muncul sesudah pilihan valid. Batal memulihkan foto/inisial lama,
+  tidak mengunggah. Input native tetap berlabel, dapat difokuskan dan dibuka
+  dengan keyboard; identitas pada header kanan atas tetap statis.
+  Revisi terakhir 25 Desember 2026 menghapus menu Dashboard yang menduplikasi
+  Beranda pada PHP dan JavaScript. Urutan Admin: Beranda, Profil, Publikasi,
+  Pengguna, Monitoring, Keluar. Ringkasan tetap pada admin.php, berjudul Beranda
+  Admin; judul, breadcrumb dan tautan kembali memakai Beranda. Logo Beranda
+  memakai aria-current saat admin.php tanpa id/filter dibuka. Jangan membuat
+  menu Dashboard kembali saat membuka Profil atau halaman lain. Ikon Monitoring
+  PHP/JS harus sama. Notifikasi tetap di header, bilah mobile memuat enam menu.
+  JPG/PNG/WebP maksimal 2 MiB, MIME/ekstensi/dimensi diperiksa server, GD menulis
+  ulang PNG maksimal 512 piksel dan menyimpan privat pada user_photos. GET gambar
+  hanya identitas sesi, nosniff/no-store; input user_id tidak memilih pemilik.
+  Foto tidak membuat profil lengkap, tidak mengubah account_version/verifikasi
+  atau mengubah enam field profil lama. Pertahankan akun aktif/generasi, CSRF,
+  kunci akun dan penggantian atomik. Gunakan fallback inisial tanpa foto.
+- Migrasi 013_notifications_photos.sql menambah user_notifications/user_photos.
+  Sudah diterapkan ke DB utama dan DB manual dijeda setelah backup/restore serta
+  verifikasi sembilan tabel lama sama pada 24 Desember 2026. Tidak ada perubahan
+  hasil/keputusan pengujian manual. Tes: npm.cmd --prefix tests/ui run notifications.
 
 - Akun kini memiliki `users.role`: NULL sebelum memilih, `volunteer`, `organizer`,
   atau `admin`. Admin dibuat lewat CLI khusus, tidak lewat registrasi/pemilihan
@@ -181,12 +321,14 @@ daftar isi belum diverifikasi terhadap hasil render.
   `npm.cmd --prefix tests/ui run roles` dengan database uji terpisah.
 - Migrasi 003 menambah kepemilikan dan mengganti nama kolom Organizer.
   Tes fitur baru: `npm.cmd --prefix tests/ui run organizer`.
-- Sidebar Organizer memakai tombol Kegiatan Saya yang membuka submenu;
-  saat ini hanya Tambah Kegiatan di dalamnya. Terapkan pola yang sama pada
-  `volunova-app.js` dan `app/views/organizer-navigation.php`. Tombol Kegiatan
-  Saya di beranda tetap menuju daftar kegiatan milik akun.
+- Sidebar Organizer kini memakai tombol Kegiatan, dengan tiga submenu berurutan:
+  Tambah Kegiatan, Kegiatan Saya, Buka Daftar Kegiatan. Terapkan pola yang sama
+  pada volunova-app.js dan organizer-navigation.php, termasuk fallback native.
+  Lihat semua kegiatan saya di beranda menuju daftar milik akun, sedangkan
+  Buka Daftar Kegiatan menuju katalog umum yang sudah disetujui.
 - Perbaikan posisi sidebar 15 Desember 2026: urutan Organizer pada HTML/JS
-  dan partial PHP harus Beranda, Profil, Kegiatan Saya, Keluar. Jangan memakai
+  dan partial PHP harus Beranda, Profil, Kegiatan, Keluar (label terbaru).
+  Jangan memakai
   CSS order untuk menutupi urutan DOM yang berbeda. Submenu tetap di bawah
   pemicu pada desktop, tetapi mengambang di atas bilah bawah mobile agar
   tombol utama tidak terdorong saat dibuka. Fallback tanpa JS tetap terlihat
@@ -247,18 +389,15 @@ daftar isi belum diverifikasi terhadap hasil render.
   mempertahankan kategori/hash operasi; explicit kosong membersihkan kategori.
   Filter category menerima all/uncategorized/enam kode dan bisa digabungkan
   dengan filter lama. Label dan pilihan HTML statis/PHP harus tetap selaras.
-- Rekomendasi melalui GET rekomendasi-kegiatan.php hanya Volunteer dari sesi/DB.
-  Pengguna memilih domisili + riwayat Hadir dahulu, tanpa preferensi baru.
-  Urutan: kecocokan teks domisili, kategori riwayat valid, mulai_at/id ASC;
-  maksimal 12 kandidat active/approved/belum dihapus, jadwal/deadline terbuka,
-  kuota tersedia dan belum pernah diajukan akun, termasuk rejected.
-  Riwayat accepted/Hadir/berakhir/approved dengan pencatat sama dengan pemilik;
-  jangan gunakan riwayat orang lain, unmarked, rejected, belum berakhir atau
-  data tanpa pemilik sebagai dasar kategori. Tampilkan alasan/fallback jujur,
-  jangan mengklaim jarak GPS atau menambah XP/skor/preferensi tersembunyi.
-  Pertahankan snapshot read-only, waktu DB, kuota pending+accepted, privasi,
-  GET/no-JS dan pengecekan ulang saat daftar. Migrasi 010 sudah diterapkan ke DB
-  utama setelah backup dan verifikasi data lama pada 10 Desember 2026.
+- Pilihan pengguna 24 Desember 2026: hapus fitur Rekomendasi Kegiatan (FR-12)
+  dari aplikasi dan lingkup aktif karena belum relevan. Menu sidebar/kartu
+  beranda, endpoint, view, controller, model dan method recommendedForUser
+  dihapus. Jangan menambahkan atau mengusulkannya kembali tanpa permintaan
+  pengguna. Kategori/filter FR-05 tetap tersedia, termasuk migrasi 010 dan
+  enam pilihan kategori. Tidak ada migrasi baru atau penghapusan data profil,
+  kegiatan, pendaftaran, kehadiran maupun sertifikat. Tes categories kini
+  memeriksa kategori/filter dan penghapusan navigasi/endpoint rekomendasi.
+  Migrasi 010 sudah diterapkan ke DB utama setelah backup pada 10 Desember 2026.
   Tes: `npm.cmd --prefix tests/ui run categories`.
 - Pilihan eksplisit pengguna: kuota langsung dicadangkan saat pengajuan dikirim.
   Pending dan accepted memakai satu slot, rejected melepas slot. Penerimaan
@@ -294,6 +433,9 @@ daftar isi belum diverifikasi terhadap hasil render.
   selalu sesi; tidak ada migrasi atau mutasi. Pertahankan snapshot read-only,
   waktu DB, privasi, dan fallback form native. Tautan sidebar Volunteer kini
   menuju Riwayat. Menu Peringkat telah dihapus setelah XP dibatalkan.
+  Revisi 25 Desember 2026 menghapus tautan Lihat kegiatan tersedia ketika
+  riwayat kosong; pertahankan pesan kosong serta Tampilkan semua riwayat ketika
+  hanya filter yang kosong. Penghapusan ini tidak mengubah data atau kriteria.
   Tes: `npm.cmd --prefix tests/ui run history`.
 - Revisi terbaru pengguna 8 Desember 2026: hapus sistem XP, pertahankan sertifikat.
   Ini menggantikan keputusan 100 XP sebelumnya. Jangan menambahkan kembali saldo,

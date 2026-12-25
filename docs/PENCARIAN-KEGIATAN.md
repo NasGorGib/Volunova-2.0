@@ -1,8 +1,16 @@
 # Mencari dan Memfilter Kegiatan
 
+Revisi navigasi 25 Desember 2026: Volunteer dapat membuka katalog melalui menu
+**Kegiatan** pada sidebar/bilah bawah. Urutannya Beranda, Profil, Kegiatan,
+Riwayat, Keluar. Menu berupa tautan langsung; tetap aktif pada katalog dan
+detail kegiatan, termasuk katalog PHP versi sederhana. Pencarian/filter
+menggunakan overlay yang sudah tersedia. Tidak ada perubahan API, izin atau
+skema database.
+
+
 Implementasi 9 Desember 2026 mengacu pada FR-04, FR-05, skenario #4 Cari Kegiatan,
 dan #5 Filter Kegiatan dalam SRS Word. Sejak 10 Desember 2026, kategori tersedia
-dan dapat digabungkan dengan filter lama; lihat [Kategori dan Rekomendasi](KATEGORI-REKOMENDASI.md).
+dan dapat digabungkan dengan filter lama; lihat [Kategori dan Filter](KATEGORI-KEGIATAN.md).
 Akses Guest dan akses katalog melalui UI Admin juga tetap mengikuti batas lama.
 
 ## Panduan pengguna

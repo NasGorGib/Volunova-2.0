@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Notification.php';
 class PublicationException extends RuntimeException
 {
     public string $reason;
@@ -76,6 +77,13 @@ class ActivityPublication
             $statement = $this->conn->prepare('SELECT * FROM activities WHERE id = ?');
             $statement->bind_param('i', $activityId); $statement->execute();
             $updated = $statement->get_result()->fetch_assoc();
+            $event = 'publication:' . $activityId . ':' . (int) $updated['publication_version'];
+            if ($next === 'pending') {
+                Notification::forAdmins($this->conn, $event, 'Pengajuan publikasi baru', 'Organizer mengajukan kegiatan untuk ditinjau: ' . $updated['judul'], 'admin.php?id=' . $activityId);
+            } else {
+                Notification::record($this->conn, (int) $updated['organizer_id'], $event, $next === 'approved' ? 'Publikasi disetujui' : 'Pengajuan publikasi ditolak',
+                    'Keputusan Admin untuk kegiatan: ' . $updated['judul'] . '. Buka detail untuk melihat hasil peninjauan.', 'kegiatan-saya.php?id=' . $activityId);
+            }
             $this->conn->commit();
             return $this->snapshot($updated);
         } catch (Throwable $error) {

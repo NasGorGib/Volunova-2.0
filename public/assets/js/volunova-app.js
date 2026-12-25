@@ -32,9 +32,10 @@
   // ---- Ikon ----
   var SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   var ICON = {
-    profile: SVG + '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    profile: SVG + '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>',
     history: SVG + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     activities: SVG + '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>',
+    notifications: SVG + '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
     logout: SVG + '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
   };
 
@@ -97,21 +98,28 @@
 
   function renderSidebar(active) {
     var nav = el('nav', 'sidebar');
-    nav.setAttribute('aria-label', 'Menu utama');
+    nav.setAttribute('aria-label', accountRole === 'admin' ? 'Menu Admin' : 'Menu utama');
     var html =
-      '<a class="logo-btn' + (active === 'home' ? ' active' : '') + '" href="volunova-home.html" aria-label="Beranda"' + (active === 'home' ? ' aria-current="page"' : '') + '>' +
+      '<a class="logo-btn' + (active === 'home' ? ' active' : '') + '" href="' + (accountRole === 'admin' ? 'admin.php' : 'volunova-home.html') + '"' + (active === 'home' ? ' aria-current="page"' : '') + '>' +
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#fff"/>' +
-      '<path d="M10 12l8 14 8-14" fill="none" stroke="#1f8a4c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+      '<path d="M10 12l8 14 8-14" fill="none" stroke="#1f8a4c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Beranda</span></a>';
     var items = [['profile', 'Profil', 'volunova-profile.html']];
-    if (accountRole === 'volunteer') items.push(['history', 'Riwayat', 'riwayat-kegiatan.php']);
-    if (accountRole === 'volunteer') { ICON.recommendations = ICON.activities; items.push(['recommendations', 'Rekomendasi', 'rekomendasi-kegiatan.php']); }
-    if (accountRole === 'organizer') items.push(['activities', 'Kegiatan Saya']);
+    if (accountRole === 'admin') {
+      ICON.publication = ICON.activities; ICON.users = ICON.profile;
+      ICON.monitoring = SVG + '<path d="M3 3v18h18M7 16v-4M12 16V7M17 16v-7"/></svg>';
+      items = [['profile', 'Profil', 'volunova-profile.html'],
+        ['publication', 'Publikasi', 'admin.php?filter=pending'], ['users', 'Pengguna', 'admin-pengguna.php'], ['monitoring', 'Monitoring', 'admin-monitoring.php']];
+    }
+    if (accountRole === 'volunteer') items.push(['activities', 'Kegiatan', 'volunova-kegiatan.html'], ['history', 'Riwayat', 'riwayat-kegiatan.php']);
+    if (accountRole === 'organizer') items.push(['activities', 'Kegiatan']);
     items.forEach(function (it) {
-      if (it[0] === 'activities') {
+      if (it[0] === 'activities' && accountRole === 'organizer') {
         html += '<div class="nav-group" data-nav-group>' +
           '<button type="button" class="nav-item nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="organizer-submenu">' +
-          ICON.activities + '<span>Kegiatan Saya <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></span></button>' +
-          '<ul class="nav-submenu" id="organizer-submenu" hidden><li><a class="nav-subitem" href="tambah-kegiatan.php">Tambah Kegiatan</a></li></ul></div>';
+          ICON.activities + '<span>Kegiatan <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></span></button>' +
+          '<ul class="nav-submenu" id="organizer-submenu" hidden><li><a class="nav-subitem" href="tambah-kegiatan.php">Tambah Kegiatan</a></li>' +
+          '<li><a class="nav-subitem" href="kegiatan-saya.php">Kegiatan Saya</a></li>' +
+          '<li><a class="nav-subitem" href="volunova-kegiatan.html"' + (window.location.pathname.endsWith('/volunova-kegiatan.html') ? ' aria-current="page"' : '') + '>Buka Daftar Kegiatan</a></li></ul></div>';
         return;
       }
       var tag = it[2] ? 'a' : 'button';
@@ -127,6 +135,73 @@
     document.body.insertBefore(nav, document.querySelector('main'));
     initSidebar(nav);
 
+  }
+
+  function renderAccountHeader(session) {
+    var display = session.display || { username: session.nama || '', roleLabel: { volunteer: 'Volunteer', organizer: 'Organizer', admin: 'Admin' }[session.role] || 'Belum memilih peran', unreadCount: null };
+    var header = document.querySelector('[data-account-header]');
+    var existingHeader = !!header;
+    if (!header) {
+      header = el('header', 'account-header'); header.dataset.accountHeader = '';
+      var identity = el('div', 'current-account');
+      var avatar = el('span', 'account-avatar'); avatar.setAttribute('aria-hidden', 'true'); identity.appendChild(avatar);
+      var info = el('div', 'account-identity'); info.appendChild(el('strong', 'account-username')); info.appendChild(el('span', 'account-role'));
+      identity.appendChild(info); header.appendChild(identity);
+      document.body.insertBefore(header, document.querySelector('main'));
+    }
+    // Keep one stable link across PHP/JS pages and refreshes, including cached identity-only markup.
+    var link = header.querySelector('.notification-link');
+    if (!link) {
+      link = el('a', 'notification-link'); link.href = 'notifikasi.php';
+      link.setAttribute('aria-label', 'Notifikasi, jumlah belum dapat dimuat');
+      var icon = el('span', 'notification-icon'); icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = ICON.notifications;
+      var badge = el('span', 'notification-badge'); badge.hidden = true; icon.appendChild(badge);
+      link.appendChild(icon); link.appendChild(el('span', '', 'Notifikasi')); header.prepend(link);
+    }
+    if (window.location.pathname.split('/').pop() === 'notifikasi.php') link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+    if (existingHeader && display.unavailable) return;
+    var countKnown = Number.isInteger(display.unreadCount) && display.unreadCount >= 0;
+    var count = countKnown ? display.unreadCount : 0;
+    link.setAttribute('aria-label', countKnown ? 'Notifikasi, ' + count + ' belum dibaca' : 'Notifikasi, jumlah belum dapat dimuat');
+    var counter = link.querySelector('.notification-badge'); counter.textContent = countKnown && count > 0 ? String(count) : ''; counter.hidden = !countKnown || count === 0;
+    header.querySelector('.account-username').textContent = display.username;
+    header.querySelector('.account-role').textContent = display.roleLabel;
+    var avatar = header.querySelector('.account-avatar');
+    if (display.photoUrl && /^foto-profil\.php\?v=\d+$/.test(display.photoUrl)) {
+      var currentPhoto = avatar.querySelector('img');
+      if (!currentPhoto || currentPhoto.getAttribute('src') !== display.photoUrl) {
+        var photo = el('img'); photo.src = display.photoUrl; photo.alt = ''; photo.width = 44; photo.height = 44; avatar.replaceChildren(photo);
+      }
+    } else avatar.textContent = Array.from(display.username || '?')[0].toUpperCase();
+  }
+
+  var accountRefreshSequence = 0;
+  async function refreshAccountHeader() {
+    if (document.hidden) return;
+    var refreshSequence = ++accountRefreshSequence;
+    try {
+      var response = await fetch('check_session.php', { credentials: 'same-origin', cache: 'no-store' });
+      if (refreshSequence !== accountRefreshSequence) return;
+      if (response.status === 401) { goLogin(); return; }
+      if (!response.ok) return;
+      var session = await response.json();
+      if (refreshSequence !== accountRefreshSequence) return;
+      if (!session.loggedIn) { goLogin(); return; }
+      var currentName = document.querySelector('[data-account-header] .account-username');
+      if (currentName && currentName.textContent !== session.nama) { window.location.reload(); return; }
+      sessionToken = session.csrfToken || sessionToken;
+      renderAccountHeader(session);
+    } catch (error) { /* Keep the last confirmed identity/count during connection failures. */ }
+  }
+  var accountUpdatesStarted = false;
+  function startAccountUpdates() {
+    if (accountUpdatesStarted) return;
+    accountUpdatesStarted = true;
+    window.addEventListener('focus', refreshAccountHeader);
+    window.addEventListener('pageshow', function (event) { if (event.persisted) refreshAccountHeader(); });
+    document.addEventListener('visibilitychange', refreshAccountHeader);
+    setInterval(refreshAccountHeader, 30000);
   }
 
   // ---- Penjaga akses + inisialisasi halaman ----
@@ -148,11 +223,12 @@
       })
       .then(function (d) {
         if (!d || !d.loggedIn) { goLogin(); return; }
-        if (d.role === 'admin') { window.location.replace('admin.php'); return; }
-        if (!['volunteer', 'organizer'].includes(d.role)) { window.location.replace('peran.php'); return; }
+        if (d.role === 'admin' && !opts.allowAdmin) { window.location.replace('admin.php'); return; }
+        if (!['volunteer', 'organizer', 'admin'].includes(d.role)) { window.location.replace('peran.php'); return; }
         sessionToken = d.csrfToken || '';
         accountRole = d.role;
         renderSidebar(opts.active);
+        renderAccountHeader(d); startAccountUpdates();
         loading.remove();
         document.body.classList.remove('pending');
         if (opts.onReady) opts.onReady(d);
@@ -165,7 +241,8 @@
     loadSession();
   }
 
-  window.Volunova = { init: init, el: el, request: request, role: function () { return accountRole; }, csrfToken: function () { return sessionToken; }, registrationLabel: registrationLabel, toast: toast };
+  window.Volunova = { init: init, el: el, request: request, role: function () { return accountRole; }, csrfToken: function () { return sessionToken; }, registrationLabel: registrationLabel, toast: toast, refreshAccountHeader: refreshAccountHeader };
   // Server-rendered account pages initialize navigation without another session fetch.
   document.querySelectorAll('.sidebar').forEach(initSidebar);
+  if (document.querySelector('[data-account-header]')) startAccountUpdates();
 })();

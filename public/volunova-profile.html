@@ -6,9 +6,9 @@
 <title>Profil | VOLUNOVA</title>
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/volunova-base.css">
-<link rel="stylesheet" href="assets/css/volunova-app.css">
-<script src="assets/js/volunova-app.js" defer></script>
-<script src="assets/js/volunova-profile.js" defer></script>
+<link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+<script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+<script src="assets/js/volunova-profile.js?v=20261225-ktm" defer></script>
 </head>
 <body class="app-page pending">
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
@@ -21,16 +21,31 @@
 
       <div id="notice" class="alert" role="status" aria-atomic="true" hidden></div>
 
-      <section class="card profile-head" aria-label="Ringkasan akun">
-        <div class="avatar" id="avatar" aria-hidden="true">?</div>
-        <div>
-          <h2 id="pName"></h2>
-          <p id="pEmail" class="muted"></p>
-          <div class="chips" id="badges"></div>
-        </div>
+      <section class="card" aria-label="Ringkasan akun">
+        <form id="photoForm" action="foto-profil.php" method="post" enctype="multipart/form-data" aria-label="Ubah foto profil">
+          <input type="hidden" name="csrf_token" id="photoToken">
+          <div class="profile-head">
+            <div class="photo-picker">
+              <label class="photo-file-label" for="photoInput"><span class="avatar" id="avatar" aria-hidden="true">?</span><span>Ubah foto</span></label>
+              <input class="photo-file-input" id="photoInput" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="photoHelp photoMessage">
+            </div>
+            <div>
+              <h2 id="pName"></h2>
+              <p id="pEmail" class="muted"></p>
+              <div class="chips" id="badges"></div>
+              <p id="photoHelp" class="muted photo-help">Tekan foto untuk memilih JPG, PNG, atau WebP maksimal 2 MB.</p>
+            </div>
+          </div>
+          <div class="photo-selection" id="photoSelection" hidden>
+            <p id="photoFilename"></p>
+            <p>Pratinjau foto belum disimpan.</p>
+            <div class="actions"><button class="btn btn-green" id="savePhotoBtn" type="submit">Simpan foto</button><button class="btn btn-outline" id="cancelPhotoBtn" type="button">Batal memilih foto</button></div>
+          </div>
+          <p id="photoMessage" role="status" tabindex="-1"></p>
+        </form>
       </section>
 
-      <section class="card" aria-labelledby="ttlInfo">
+      <section class="card" id="personalProfileCard" aria-labelledby="ttlInfo">
         <div class="card-head">
           <h2 id="ttlInfo">Informasi Pribadi</h2>
           <button type="button" class="btn btn-outline btn-sm" id="editBtn">Ubah</button>
@@ -45,6 +60,12 @@
             <button type="button" class="btn btn-outline" id="cancelBtn">Batal</button>
           </div>
         </form>
+      </section>
+
+      <section class="card" id="verificationCard" aria-labelledby="ttlVerification" hidden>
+        <h2 id="ttlVerification">Verifikasi akun</h2>
+        <p>Ajukan verifikasi dengan foto kartu tanda mahasiswa (KTM). Admin akan meninjau kesesuaian KTM dengan profil Anda.</p>
+        <a class="btn btn-outline" href="verifikasi-akun.php">Kelola verifikasi akun</a>
       </section>
 
       <section class="card" aria-labelledby="ttlAkun">

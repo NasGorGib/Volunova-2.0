@@ -27,6 +27,20 @@ if ($mode === 'legacy') {
     $conn->query('DROP TABLE account_verification_changes,account_status_changes');
     $conn->query('ALTER TABLE users DROP FOREIGN KEY fk_user_verifier, DROP COLUMN verified_by, DROP COLUMN verified_at, DROP COLUMN verification_status, DROP COLUMN account_status, DROP COLUMN session_generation, DROP COLUMN account_version'); exit;
 }
+// Isolated prerequisite for the pre-existing account regression suite. HTTP upload is covered by verification.
+if ($mode === 'ensure-ktm') {
+    require __DIR__ . '/../../app/models/AccountVerificationRequest.php';
+    $id = (int) ($argv[2] ?? 0);
+    $user = (new User($conn))->findById($id);
+    $statement = $conn->prepare('SELECT user_id FROM profiles WHERE user_id=?');
+    $statement->bind_param('i', $id); $statement->execute();
+    if (!$user || $user['account_status'] !== 'active' || $user['verification_status'] === 'verified' || !$statement->get_result()->fetch_assoc()) { echo 'null'; exit; }
+    $requests = new AccountVerificationRequest($conn);
+    $latest = $requests->history($id)[0] ?? null;
+    if (($latest['status'] ?? '') === 'pending') { echo $latest['id']; exit; }
+    $image = imagecreatetruecolor(1200,800); ob_start(); imagepng($image); $bytes = ob_get_clean(); imagedestroy($image);
+    echo $requests->submit($id, (int) $user['account_version'], bin2hex(random_bytes(32)), $bytes)['id']; exit;
+}
 if ($mode === 'protected') {
     $snapshot = [];
     foreach (['activities','activity_registrations','activity_attendance_changes','participation_awards','activity_management_changes'] as $table) {

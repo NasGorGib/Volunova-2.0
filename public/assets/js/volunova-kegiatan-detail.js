@@ -1,4 +1,5 @@
 Volunova.init({
+  active: 'activities',
   onReady: function () {
     var el = Volunova.el, box = document.getElementById('detail');
     var heading = document.getElementById('main-content');
@@ -15,7 +16,7 @@ Volunova.init({
       card.appendChild(el('h2', '', 'Informasi kegiatan'));
       var info = el('dl', 'info');
       var quotaValue;
-      [['Kategori', activity.category_label || 'Belum dikategorikan'], ['Tanggal', activity.tanggal_label], ['Waktu', activity.waktu_label], ['Lokasi', activity.lokasi],
+      [['Kategori', activity.category_label || 'Belum dikategorikan'], ['Status kegiatan', { draft: 'Draft', active: 'Aktif', completed: 'Selesai' }[activity.status]], ['Tanggal', activity.tanggal_label], ['Waktu', activity.waktu_label], ['Lokasi', activity.lokasi],
         ['Kuota tersedia', activity.sisa_kuota + ' dari ' + activity.kuota + ' peserta'],
         ['Organizer', activity.organizer], ['Batas pendaftaran', activity.batas_pendaftaran_label]].forEach(function (row) {
         info.appendChild(el('dt', '', row[0]));
