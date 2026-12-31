@@ -12,10 +12,10 @@ $dateLabel = static fn (string $date) => (new DateTimeImmutable($date, new DateT
   <title>Verifikasi Akun | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20270101-organizer-ui">
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
   <link rel="stylesheet" href="assets/css/volunova-verification.css?v=20261225-ktm">
-  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+  <script src="assets/js/volunova-app.js?v=20270101-organizer-ui" defer></script>
   <script src="assets/js/volunova-verification.js?v=20261225-ktm" defer></script>
 </head>
 <body class="app-page">

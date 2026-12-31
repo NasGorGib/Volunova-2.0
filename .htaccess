@@ -3,12 +3,12 @@ DirectoryIndex index.php
 
 RewriteEngine On
 
-# Private source, configuration, test data, and generated documents.
+# Kode sumber privat, konfigurasi, data uji, dan dokumen yang dihasilkan.
 RewriteRule (^|/)\. - [F,L]
 RewriteRule ^(?:app|config|database|docs|tests|scripts|output|tmp)(?:/|$) - [F,L,NC]
 RewriteRule ^(?:AGENTS\.md|README\.md)$ - [F,L,NC]
 
-# Compatibility for links used before pages and assets moved to public/.
+# Dukungan untuk tautan lama sebelum halaman dan aset dipindahkan ke public/.
 RewriteRule ^(volunova-(?:landing|login|register|home|kegiatan|kegiatan-detail|profile)\.html)$ public/$1 [L]
 RewriteRule ^beranda-volunteer\.php$ public/beranda-volunteer.php [L]
 RewriteRule ^beranda-organizer\.php$ public/beranda-organizer.php [L]
@@ -16,5 +16,5 @@ RewriteRule ^(login|register|logout|check_session|profile|foto-profil|notifikasi
 RewriteRule ^assets/(volunova-[a-z-]+\.css)$ public/assets/css/$1 [L]
 RewriteRule ^assets/(volunova-[a-z-]+\.js)$ public/assets/js/$1 [L]
 RewriteRule ^assets/(.+)$ public/assets/$1 [L]
-# Relative font URLs when an older page still requests assets/*.css.
+# URL relatif untuk fon saat halaman lama memuat assets/*.css.
 RewriteRule ^fonts/(plus-jakarta-sans-latin-variable\.woff2)$ public/assets/fonts/$1 [L]

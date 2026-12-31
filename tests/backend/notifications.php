@@ -1,7 +1,7 @@
 <?php
 if (PHP_SAPI !== 'cli') exit(1);
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-require_once __DIR__ . '/../../app/models/Notification.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
 $guard = getenv('VOLUNOVA_TEST_RUN_TOKEN') ?: '';
 if (!preg_match('/^volunova_test_organizer_notifications_[a-z0-9_]+$/D', $database) || strlen($guard) < 16) exit(1);
@@ -40,7 +40,7 @@ if ($mode === 'end') {
 if ($mode === 'fail') { $conn->query('RENAME TABLE user_notifications TO notifications_unavailable'); exit; }
 if ($mode === 'restore') { $conn->query('RENAME TABLE notifications_unavailable TO user_notifications'); exit; }
 if ($mode === 'many') {
-    for ($i = 0; $i < 101; $i++) Notification::record($conn, 3, 'fixture:' . $i, $i === 100 ? '<img src=x onerror=window.injected=1>' : 'Pemberitahuan ' . $i, 'Pesan uji untuk paginasi.', 'volunova-profile.html');
+    for ($i = 0; $i < 101; $i++) Notifikasi::buat($conn, 3, 'fixture:' . $i, $i === 100 ? '<img src=x onerror=window.injected=1>' : 'Pemberitahuan ' . $i, 'Pesan uji untuk paginasi.', 'volunova-profile.html');
     exit;
 }
 $notifications = $conn->query('SELECT id,user_id,event_key,title,body,destination,created_at,read_at FROM user_notifications ORDER BY id')->fetch_all(MYSQLI_ASSOC);

@@ -1,4 +1,4 @@
--- Attendance is independent of admission and never changes reserved capacity.
+-- Kehadiran dicatat terpisah dari keputusan penerimaan dan tidak mengubah kuota yang dicadangkan.
 SET @add_activity_attendance = IF(
     EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'activity_registrations' AND COLUMN_NAME = 'attendance_status'),
     'SELECT 1',

@@ -4,7 +4,7 @@ USE volunova;
 
 CREATE TABLE IF NOT EXISTS users (
   id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nama       VARCHAR(30)  NOT NULL UNIQUE,   -- username (6-30 karakter)
+  nama       VARCHAR(30)  NOT NULL UNIQUE,   -- nama pengguna (6-30 karakter)
   email      VARCHAR(100) NOT NULL UNIQUE,
   password   VARCHAR(255) NOT NULL,          -- hash dari password_hash()
   role       ENUM('volunteer', 'organizer', 'admin') NULL DEFAULT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Tambahan non-destruktif untuk database Volunova yang sudah memiliki users.
+-- Penambahan skema untuk basis data Volunova yang sudah memiliki tabel users.
 CREATE TABLE IF NOT EXISTS activities (
   id                    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   judul                 VARCHAR(180) NOT NULL,
@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS activity_attendance_changes (
   CONSTRAINT fk_attendance_change_recorder FOREIGN KEY (recorded_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Participation certificates; attendance is synchronized by the application, not this schema.
+-- Aplikasi menyelaraskan sertifikat keikutsertaan dengan data kehadiran.
 CREATE TABLE IF NOT EXISTS participation_awards (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     registration_id INT UNSIGNED NOT NULL,
@@ -207,7 +207,7 @@ CREATE TABLE IF NOT EXISTS activity_management_changes (
     CONSTRAINT fk_management_actor FOREIGN KEY (recorded_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- KTM images exist only while a submission is pending. Final decisions retain metadata.
+-- Foto KTM hanya disimpan selama pengajuan menunggu. Metadata keputusan akhir tetap disimpan.
 CREATE TABLE IF NOT EXISTS account_verification_requests (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -244,8 +244,8 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 
 ALTER TABLE account_verification_changes MODIFY action ENUM('verify','unverify','profile_changed','reject_verification') NOT NULL;
 
--- User decision: existing Volunteer/Organizer verification must be resubmitted with a KTM.
--- The marker and reset are committed together; repeating migrations never revokes a new KTM approval.
+-- Sesuai keputusan pengguna, Volunteer dan Organizer yang sudah terverifikasi perlu mengajukan ulang dengan KTM.
+-- Penanda migrasi dan pengaturan ulang status disimpan dalam satu transaksi agar migrasi ulang tidak membatalkan persetujuan KTM yang baru.
 START TRANSACTION;
 INSERT IGNORE INTO schema_migrations(name) VALUES ('014_ktm_verification');
 SET @apply_ktm_policy = ROW_COUNT();

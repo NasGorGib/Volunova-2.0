@@ -1,4 +1,4 @@
--- Preserve legacy display names while giving new activities an authenticated owner.
+-- Pertahankan nama tampilan kegiatan lama. Kegiatan baru dimiliki akun yang telah masuk.
 SET @rename_organizer = IF(
     EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'activities' AND COLUMN_NAME = 'penyelenggara')
     AND NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'activities' AND COLUMN_NAME = 'organizer'),

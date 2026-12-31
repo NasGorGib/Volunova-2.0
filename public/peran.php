@@ -1,8 +1,9 @@
 <?php
+require_once __DIR__ . '/../app/controllers/PermintaanAkun.php';
 require __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../app/support/auth.php';
 require_once __DIR__ . '/../app/support/csrf.php';
-require __DIR__ . '/../app/controllers/AccountRoleController.php';
+require_once __DIR__ . '/../app/models/Domain.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 if (!in_array($method, ['GET', 'POST'], true)) {
@@ -19,8 +20,8 @@ $selectedRole = null;
 if ($method === 'POST') {
     $isJson = str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json');
     $data = $isJson ? input() : $_POST;
-    $selectedRole = User::isSelectableRole($data['role'] ?? null) ? $data['role'] : null;
-    $result = (new AccountRoleController(new User($conn)))->choose(
+    $selectedRole = Akun::isSelectableRole($data['role'] ?? null) ? $data['role'] : null;
+    $result = choose_account_role($conn,
         (int) $account['id'], $data, $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($data['csrf_token'] ?? null)
     );
     if ($isJson) {
@@ -32,8 +33,8 @@ if ($method === 'POST') {
         http_response_code($result['status']);
     }
 }
-if (($result && $result['ok']) || ($method === 'GET' && User::isValidRole($account['role']))) {
-    header('Location: ' . ($account['role'] === User::ROLE_ADMIN ? 'admin.php' : 'volunova-home.html'), true, 303);
+if (($result && $result['ok']) || ($method === 'GET' && Akun::isValidRole($account['role']))) {
+    header('Location: ' . ($account['role'] === Akun::ROLE_ADMIN ? 'admin.php' : 'volunova-home.html'), true, 303);
     exit;
 }
 header('Content-Type: text/html; charset=utf-8');

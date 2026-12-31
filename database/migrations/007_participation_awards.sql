@@ -1,4 +1,4 @@
--- Schema only: historical attendance is not silently converted into awards here.
+-- Migrasi ini hanya menyiapkan skema. Data kehadiran lama tidak otomatis menghasilkan sertifikat.
 CREATE TABLE IF NOT EXISTS participation_awards (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     registration_id INT UNSIGNED NOT NULL,

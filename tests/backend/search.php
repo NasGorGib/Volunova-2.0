@@ -1,5 +1,5 @@
 <?php
-// Mutations are restricted to this run's disposable, token-owned database.
+// Perubahan dibatasi pada basis data sementara dengan token milik pengujian ini.
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -43,9 +43,9 @@ if ($mode === 'configure') {
 if ($mode === 'fail-read') { $conn->query('RENAME TABLE activities TO activities_unavailable'); exit; }
 if ($mode === 'restore-read') { $conn->query('RENAME TABLE activities_unavailable TO activities'); exit; }
 if ($mode === 'sql-mode') {
-    require __DIR__ . '/../../app/models/Activity.php';
+    require_once __DIR__ . '/../../app/models/Domain.php';
     $conn->query("SET SESSION sql_mode = 'NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES'");
-    echo json_encode(array_column((new Activity($conn))->allForUser(1, ['q' => '%']), 'id')); exit;
+    echo json_encode(array_column((new KatalogKegiatan($conn))->cariDanFilter(1, ['q' => '%']), 'id')); exit;
 }
 $snapshot = [];
 foreach (['users', 'profiles', 'activities', 'activity_registrations', 'activity_attendance_changes', 'participation_awards'] as $table) {

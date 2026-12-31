@@ -1,13 +1,14 @@
 <?php
-// Isolated role fixtures; never use the application's database.
+require_once __DIR__ . '/../../app/controllers/PermintaanAkun.php';
+// Data uji peran terisolasi. Jangan gunakan basis data utama aplikasi.
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-require __DIR__ . '/../../app/models/User.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
-require __DIR__ . '/../../app/controllers/AccountRoleController.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
 $guard = getenv('VOLUNOVA_TEST_RUN_TOKEN') ?: '';
 if (!preg_match('/^volunova_test_roles_[a-z0-9_]+$/', $database) || strlen($guard) < 16) {
@@ -25,10 +26,13 @@ if (in_array($mode, ['setup', 'setup-legacy'], true)) {
     $statement->bind_param('s', $guard); $statement->execute();
     $schema = file_get_contents(__DIR__ . '/../../database/volunova.sql');
     $schema = preg_replace('/^(CREATE DATABASE[^\n]+|USE volunova;)\s*$/m', '', $schema);
-    if ($mode === 'setup-legacy') $schema = preg_replace('/^  role\s+ENUM[^\n]+\r?\n/m', '', $schema);
     $conn->multi_query($schema);
     do { if ($result = $conn->store_result()) $result->free(); }
     while ($conn->more_results() && $conn->next_result());
+    // Siapkan data uji versi lama setelah inisialisasi skema versi saat ini selesai.
+    if ($mode === 'setup-legacy') {
+        $conn->query('ALTER TABLE users DROP COLUMN role');
+    }
     $hash = password_hash('Valid123!', PASSWORD_DEFAULT);
     for ($i = 1; $i <= 10; $i++) {
         $name = 'roletest' . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
@@ -66,11 +70,11 @@ if ($mode === 'inspect') {
 }
 if ($mode === 'choose') {
     $_SESSION = ['csrf_token' => $guard];
-    echo json_encode((new AccountRoleController(new User($conn)))->choose((int) $argv[2], ['role' => $argv[3]], $guard));
+    echo json_encode(choose_account_role($conn, (int) $argv[2], ['role' => $argv[3]], $guard));
     exit;
 }
 if ($mode === 'clear-role') {
-    // Simulate a server-side account change while a browser still has an old session.
+    // Simulasikan perubahan akun pada server saat peramban masih memakai sesi lama.
     $conn->query('UPDATE users SET role = NULL WHERE id = 3');
     exit;
 }

@@ -1,4 +1,4 @@
-/* The server-rendered form also works without JavaScript. */
+/* Formulir yang dirender server juga berfungsi tanpa JavaScript. */
 (function () {
   'use strict';
   const form = document.getElementById('activityForm');
@@ -21,8 +21,8 @@
         ? 'Kuota harus berupa bilangan bulat antara 1 dan 4294967295.'
         : 'Periksa format, panjang, atau batas nilai kolom ini.';
     });
-    // Compare wall-clock inputs directly. Their documented zone is always WIB,
-    // regardless of the browser's own time zone; server validation is authoritative.
+    // Bandingkan isian waktu setempat secara langsung karena semuanya menggunakan WIB,
+    // terlepas dari zona waktu peramban. Validasi server menentukan hasil akhir.
     const start = form.elements.mulai_at.value;
     const end = form.elements.selesai_at.value;
     const deadline = form.elements.batas_pendaftaran_at.value;

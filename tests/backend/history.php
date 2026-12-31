@@ -1,5 +1,5 @@
 <?php
-// Only this run's token-owned disposable database may be changed.
+// Perubahan hanya boleh dilakukan pada basis data sementara dengan token milik pengujian ini.
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -10,7 +10,7 @@ $conn->set_charset('utf8mb4');
 $conn->query("SET time_zone = '+07:00'");
 date_default_timezone_set('Asia/Jakarta');
 if (!hash_equals($guard, $conn->query('SELECT token FROM test_run_guard')->fetch_assoc()['token'])) exit(1);
-require __DIR__ . '/../../app/models/ActivityAttendance.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 $mode = $argv[1] ?? 'inspect';
 if ($mode === 'configure') {
     $hash = password_hash('Valid123!', PASSWORD_DEFAULT);
@@ -27,10 +27,10 @@ if ($mode === 'configure') {
     $conn->query("INSERT INTO activity_registrations (activity_id,user_id,status) VALUES
         (1,1,'accepted'),(2,1,'accepted'),(3,1,'accepted'),(4,1,'accepted'),(5,1,'accepted'),(6,1,'accepted'),
         (7,1,'accepted'),(8,2,'accepted'),(10,1,'accepted'),(11,1,'pending'),(12,1,'accepted'),(13,1,'accepted')");
-    $model = new ActivityAttendance($conn);
+    $model = new Kehadiran($conn);
     foreach ([1 => 'present',2 => 'absent'] as $activity => $status) {
         $id = (int) $conn->query("SELECT id FROM activity_registrations WHERE activity_id = $activity AND user_id = 1")->fetch_assoc()['id'];
-        $model->record(11,$activity,$id,0,$status);
+        $model->catat(11,$activity,$id,0,$status);
     }
     echo 'History fixtures ready.'; exit;
 }
@@ -44,7 +44,7 @@ if ($mode === 'bulk') {
 }
 if ($mode === 'correct') {
     $id = (int) $conn->query('SELECT id FROM activity_registrations WHERE activity_id = 1 AND user_id = 1')->fetch_assoc()['id'];
-    echo json_encode((new ActivityAttendance($conn))->record(11,1,$id,1,'absent')); exit;
+    echo json_encode((new Kehadiran($conn))->catat(11,1,$id,1,'absent')); exit;
 }
 if ($mode === 'future-end') {
     $conn->query('UPDATE activities SET selesai_at = DATE_ADD(NOW(),INTERVAL 2 SECOND) WHERE id = 13'); exit;

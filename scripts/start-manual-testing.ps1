@@ -32,8 +32,8 @@ if (-not (Test-Path -LiteralPath $sessionDirectory -PathType Container)) {
 }
 $sessionName = 'VNMANUAL' + $manualConfig.runId.Substring(9).ToUpperInvariant()
 
-# The database selection only applies while this foreground development server runs.
-# Separate cookie names and session files isolate it from the normal Laragon site.
+# Pilihan basis data berlaku selama server pengembangan ini berjalan di terminal.
+# Nama kuki dan berkas sesi yang terpisah menjaga sesi uji tetap terisolasi dari situs Laragon utama.
 $previousDatabase = [Environment]::GetEnvironmentVariable('VOLUNOVA_DB_NAME', 'Process')
 try {
     $env:VOLUNOVA_DB_NAME = $manualConfig.database

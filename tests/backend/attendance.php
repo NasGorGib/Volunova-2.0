@@ -1,5 +1,6 @@
 <?php
-// Every mutation is limited to the token-owned disposable database for this run.
+require_once __DIR__ . '/../../app/controllers/PermintaanKehadiran.php';
+// Setiap perubahan dibatasi pada basis data sementara milik pengujian ini, dengan kepemilikan yang diperiksa lewat token.
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -10,9 +11,7 @@ $conn->set_charset('utf8mb4');
 $conn->query("SET time_zone = '+07:00'");
 date_default_timezone_set('Asia/Jakarta');
 if (!hash_equals($guard, $conn->query('SELECT token FROM test_run_guard')->fetch_assoc()['token'])) exit(1);
-require __DIR__ . '/../../app/models/Activity.php';
-require __DIR__ . '/../../app/models/ActivityAttendance.php';
-require __DIR__ . '/../../app/controllers/AttendanceController.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
 $mode = $argv[1] ?? 'inspect';
 if ($mode === 'configure') {
@@ -61,12 +60,12 @@ if ($mode === 'hold-end') {
 }
 if ($mode === 'worker') {
     $_SESSION = ['csrf_token' => str_repeat('a',64)];
-    echo json_encode((new AttendanceController(new ActivityAttendance($conn)))->record((int) $argv[2], json_decode($argv[3],true), $_SESSION['csrf_token'])); exit;
+    echo json_encode(record_attendance($conn, (int) $argv[2], json_decode($argv[3],true), $_SESSION['csrf_token'])); exit;
 }
 if ($mode === 'many-corrections') {
     $id = (int) $conn->query('SELECT id FROM activity_registrations WHERE activity_id = 1 AND user_id = 6')->fetch_assoc()['id'];
-    $model = new ActivityAttendance($conn);
-    for ($version = 0; $version < 23; $version++) $model->record(11,1,$id,$version,$version % 2 === 0 ? 'present' : 'absent');
+    $model = new Kehadiran($conn);
+    for ($version = 0; $version < 23; $version++) $model->catat(11,1,$id,$version,$version % 2 === 0 ? 'present' : 'absent');
     exit;
 }
 echo json_encode([

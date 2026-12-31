@@ -48,8 +48,8 @@ const clients = [], checks = [], visited = [], errors = [];
   }
   const navSelectors = '.sidebar > .logo-btn, .sidebar > .nav-item, .sidebar > .nav-group > :is([data-nav-toggle],[data-nav-static]):not([hidden]), .sidebar > .sidebar-logout > button';
   async function navSnapshot(page, native = false) {
-    // Native PHP navigation has completed its load; do not schedule a browser
-    // polling loop when JavaScript is disabled in that test context.
+    // Navigasi PHP bawaan sudah dimuat. Hindari menjadwalkan pemeriksaan berulang
+    // di peramban saat JavaScript dinonaktifkan pada konteks uji ini.
     if (!native) await page.waitForFunction(() => document.fonts.status === 'loaded', null, {timeout:10000});
     const snapshot=await page.locator(navSelectors).evaluateAll(items => items.map(el => {
       const r = el.getBoundingClientRect();
@@ -87,7 +87,7 @@ const clients = [], checks = [], visited = [], errors = [];
     if(new URL(page.url()).pathname.endsWith('/notifikasi.php'))assert.equal(await link.getAttribute('aria-current'),'page');
     for(const selector of ['link[href*="css/volunova-app.css"]','script[src*="js/volunova-app.js"]']) {
       assert.equal(await page.locator(selector).count(),1);const attribute=selector.startsWith('link')?'href':'src';
-      assert.equal(new URL(await page.locator(selector).getAttribute(attribute),page.url()).searchParams.get('v'),'20261225-volunteer-nav','Mixed asset version on '+page.url());
+      assert.equal(new URL(await page.locator(selector).getAttribute(attribute),page.url()).searchParams.get('v'),'20270101-organizer-ui','Mixed asset version on '+page.url());
     }
   }
   for (const [name, routes] of Object.entries(matrix)) {
@@ -110,7 +110,7 @@ const clients = [], checks = [], visited = [], errors = [];
         if(await trigger.count()) {
           await trigger.click();
           sameNavigation(await navSnapshot(page),before,'Opening submenu on '+route+' '+JSON.stringify(viewport));
-          assert.deepEqual(await page.locator('#organizer-submenu a').allTextContents(),['Tambah Kegiatan','Kegiatan Saya','Buka Daftar Kegiatan']);
+          assert.deepEqual(await page.locator('#organizer-submenu a').allTextContents(),['Tambah Kegiatan','Kegiatan Saya','Daftar kegiatan']);
           for(const link of await page.locator('#organizer-submenu a').all()) {
             await link.focus();
             assert(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Submenu link fits and remains clickable');
@@ -161,7 +161,7 @@ const clients = [], checks = [], visited = [], errors = [];
       await visibleHeader(np);
       for(const [index,viewport] of viewports.entries()) {
         await np.setViewportSize({width:viewport.width,height:viewport.height});
-        // addStyleTag waits for an onload event suppressed in no-script contexts.
+        // addStyleTag menunggu peristiwa onload yang tidak dipicu ketika skrip dinonaktifkan.
         if(viewport.zoom) await np.locator('html').evaluate(el=>{el.style.fontSize='200%';});
         await visibleLogout(np);await visibleHeader(np);sameNavigation(await navSnapshot(np,true),reference[index],name+' native '+route+' '+JSON.stringify(viewport));
         if(viewport.zoom) await np.locator('html').evaluate(el=>{el.style.removeProperty('font-size');});

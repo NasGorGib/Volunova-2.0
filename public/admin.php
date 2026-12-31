@@ -3,17 +3,15 @@ require __DIR__ . '/../config/bootstrap.php';
 require __DIR__ . '/../app/support/auth.php';
 require __DIR__ . '/../app/support/csrf.php';
 require __DIR__ . '/../app/support/view.php';
-require __DIR__ . '/../app/models/Activity.php';
-require __DIR__ . '/../app/models/ActivityPublication.php';
-require __DIR__ . '/../app/models/AdminDashboard.php';
+require_once __DIR__ . '/../app/models/Domain.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET'); out(false, 'Metode permintaan tidak didukung.', ['code' => 'METHOD_NOT_ALLOWED'], 405);
 }
 $isJson = str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
 if (!$isJson && !isset($_SESSION['user_id'])) { header('Location: volunova-login.html', true, 303); exit; }
-$account = requireAccountRole($conn, User::ROLE_ADMIN);
+$account = requireAccountRole($conn, Akun::ROLE_ADMIN);
 try {
-    $result = ['ok' => true, 'message' => ''] + (new AdminDashboard($conn))->read($_GET);
+    $result = ['ok' => true, 'message' => ''] + (new PublikasiKegiatan($conn))->daftarPublikasi($_GET);
     $status = 200;
 } catch (PublicationException $error) {
     $result = ['ok' => false, 'message' => $error->getMessage(), 'code' => $error->reason]; $status = $error->getCode();

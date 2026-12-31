@@ -35,6 +35,9 @@ const clients=[],checks=[];let setup=false,server,browser,log='';
  let volunteerRequests=0;page.on('request',r=>{if(r.url().includes('beranda-volunteer.php'))volunteerRequests++;});
  await page.goto(origin+'/volunova-home.html');await ready();await page.getByRole('heading',{name:'Kelola kegiatan relawan Anda.',exact:true}).waitFor();
  assert.equal(await page.locator('#organizerActivityList article').count(),6);assert.equal(await page.locator('#organizerActivityTotal').innerText(),'11');assert.equal(volunteerRequests,0);
+ const capacity = page.locator('#organizerActivityList article').first().locator('.home-capacity');
+ assert.equal(await capacity.getByRole('meter', {name:/^Peserta diterima dari kuota:/}).evaluate(meter => meter.value / meter.max), 0.1);
+ assert.match(await capacity.innerText(), /Peserta diterima: 1 dari 10\s+10%/);
  assert.equal(await page.locator('main img:visible,main svg:visible').count(),0);assert.equal(await page.locator('[data-account-header] .notification-link').count(),1);assert.equal(await page.locator('.sidebar [href="notifikasi.php"]').count(),0);
  assert((await page.locator('main').innerText()).includes('Kegiatan baru disimpan sebagai draft.'));assert(!(await page.locator('main').innerText()).includes('Kegiatan berhasil disimpan'));
  assert.equal(await page.evaluate(()=>window.injected),undefined);assert((await page.locator('#organizerActivityList').innerText()).includes('<img src=x onerror=window.injected=1>'));
@@ -46,13 +49,13 @@ const clients=[],checks=[];let setup=false,server,browser,log='';
  await page.reload();await ready('Menampilkan 2 dari 2');await page.getByRole('button',{name:'Draft',exact:true}).click();await ready('Menampilkan 3 dari 3');await page.goBack();await ready('Menampilkan 2 dari 2');await page.goForward();await ready('Menampilkan 3 dari 3');
  await page.locator('#organizerActivityList').getByRole('link',{name:'Detail: Kegiatan milik akun 18',exact:true}).click();await page.waitForURL('**/kegiatan-saya.php?id=18');await page.getByRole('heading',{name:'Kegiatan milik akun 18',exact:true}).waitFor();
  checks.push('Text-only green hero, honest draft note, six cards/counts, escaping, 320–1280px/200% text, axe and status filters survive URL reload/Back/Forward and open owned detail');
- for(const [label,url]of [['Tambah Kegiatan','tambah-kegiatan.php'],['Kegiatan Saya','kegiatan-saya.php'],['Buka Daftar Kegiatan','volunova-kegiatan.html']]){
+ for(const [label,url]of [['Tambah Kegiatan','tambah-kegiatan.php'],['Kegiatan Saya','kegiatan-saya.php'],['Daftar kegiatan','volunova-kegiatan.html']]){
    await page.goto(origin+'/volunova-home.html');await ready();const trigger=page.getByRole('button',{name:'Kegiatan',exact:true});await trigger.focus();await page.keyboard.press('Enter');assert.equal(await trigger.getAttribute('aria-expanded'),'true');
-   assert.deepEqual(await page.locator('#organizer-submenu a').allTextContents(),['Tambah Kegiatan','Kegiatan Saya','Buka Daftar Kegiatan']);await page.locator('#organizer-submenu').getByRole('link',{name:label,exact:true}).click();await page.waitForURL(origin+'/'+url);
+   assert.deepEqual(await page.locator('#organizer-submenu a').allTextContents(),['Tambah Kegiatan','Kegiatan Saya','Daftar kegiatan']);await page.locator('#organizer-submenu').getByRole('link',{name:label,exact:true}).click();await page.waitForURL(origin+'/'+url);
  }
  const native=await browser.newContext({javaScriptEnabled:false,storageState:await org.storageState()}),np=await native.newPage();await np.goto(origin+'/kegiatan-saya.php');
- for(const label of ['Tambah Kegiatan','Kegiatan Saya','Buka Daftar Kegiatan'])assert(await np.locator('#organizer-submenu').getByRole('link',{name:label,exact:true}).isVisible());
- await np.locator('#organizer-submenu').getByRole('link',{name:'Buka Daftar Kegiatan',exact:true}).click();await np.waitForURL('**/volunova-kegiatan.html');await np.getByRole('link',{name:'Gunakan pencarian versi sederhana'}).click();await np.waitForURL('**/daftar-kegiatan.php');
+ for(const label of ['Tambah Kegiatan','Kegiatan Saya','Daftar kegiatan'])assert(await np.locator('#organizer-submenu').getByRole('link',{name:label,exact:true}).isVisible());
+ await np.locator('#organizer-submenu').getByRole('link',{name:'Daftar kegiatan',exact:true}).click();await np.waitForURL('**/volunova-kegiatan.html');await np.getByRole('link',{name:'Gunakan pencarian versi sederhana'}).click();await np.waitForURL('**/daftar-kegiatan.php');
  await native.close();checks.push('Kegiatan disclosure opens all three native links in the chosen order, with working destinations and no-JS PHP fallback');
  await page.goto(origin+'/volunova-home.html?filter=approved&filter=draft');await ready('Menampilkan 3 dari 3');assert.equal(await page.getByRole('button',{name:'Draft',exact:true}).getAttribute('aria-pressed'),'true');
  await page.goto(origin+'/volunova-home.html?filter=bad');await page.getByRole('link',{name:'Atur ulang filter',exact:true}).waitFor();await axe('Invalid filter');await page.getByRole('link',{name:'Atur ulang filter',exact:true}).click();await ready();

@@ -1,4 +1,4 @@
--- Additive only: no historical notifications or synthetic profile completion.
+-- Migrasi hanya menambah penyimpanan. Notifikasi lama tidak dibuat ulang dan profil tidak dilengkapi dengan data buatan.
 CREATE TABLE IF NOT EXISTS user_notifications (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,

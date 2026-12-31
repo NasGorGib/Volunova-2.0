@@ -179,7 +179,7 @@ let setup = false, server, browser, log = '', failedTable = false;
   await bp.getByRole('button', { name: 'Cari kegiatan', exact: true }).click();
   assert.equal(await bp.locator('article').count(), 1);
   assert.equal(await np.getByRole('link', { name: 'Riwayat', exact: true }).getAttribute('aria-current'), null);
-  // axe injects JavaScript; inspect the identical server-rendered markup in a script-enabled context.
+  // axe menyisipkan JavaScript. Periksa HTML hasil render server yang sama dalam konteks yang mengizinkan skrip.
   await page.goto(np.url()); await openSearch(); await containedInputs(); await axe('Server-rendered GET search');
   await page.getByLabel('Kata kunci', { exact: true }).fill('Donor');
   await page.getByLabel('Lokasi', { exact: true }).fill('');

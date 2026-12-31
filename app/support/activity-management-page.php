@@ -1,12 +1,10 @@
 <?php
+require_once __DIR__ . '/../controllers/PermintaanKegiatan.php';
 require __DIR__ . '/../../config/bootstrap.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/view.php';
-require __DIR__ . '/../models/Activity.php';
-require __DIR__ . '/../models/ActivityManagement.php';
-require __DIR__ . '/../controllers/ActivityManagementController.php';
-require __DIR__ . '/../controllers/OrganizerActivityController.php';
+require_once __DIR__ . '/../models/Domain.php';
 $method = $_SERVER['REQUEST_METHOD'];
 if (!in_array($method, ['GET', 'POST'], true)) {
     header('Allow: GET, POST'); out(false, 'Metode permintaan tidak didukung.', ['code' => 'METHOD_NOT_ALLOWED'], 405);
@@ -14,15 +12,15 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 if ($method === 'GET' && !isset($_SESSION['user_id'])) {
     header('Location: volunova-login.html', true, 303); exit;
 }
-$account = requireAccountRole($conn, User::ROLE_ORGANIZER);
-$activityModel = new Activity($conn);
+$account = requireAccountRole($conn, Akun::ROLE_ORGANIZER);
+$activityModel = new Kegiatan($conn);
 $result = null;
 $formValues = [];
 $operationToken = bin2hex(random_bytes(32));
 $isJson = str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json');
 $data = $method === 'POST' ? ($isJson ? input() : $_POST) : [];
 if ($method === 'POST') {
-    $result = (new ActivityManagementController(new ActivityManagement($conn)))->handle((int) $account['id'], $data,
+    $result = handle_activity_management($conn, (int) $account['id'], $data,
         $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($data['csrf_token'] ?? null), $managementAction);
     if ($isJson) {
         $status = $result['status']; unset($result['status']); out($result['ok'], $result['message'], $result, $status);
@@ -32,7 +30,7 @@ if ($method === 'POST') {
         header('Location: kegiatan-saya.php' . ($managementAction === 'edit' ? '?id=' . $result['activity']['id'] : ''), true, 303); exit;
     }
 }
-$read = (new OrganizerActivityController($activityModel))->read((int) $account['id'],
+$read = read_organizer_activity($conn, (int) $account['id'],
     ['id' => $method === 'GET' ? ($_GET['id'] ?? '') : (is_scalar($data['activity_id'] ?? null) ? (string) $data['activity_id'] : '')]);
 $activity = $read['activity'] ?? null;
 $canManage = $activity && $activity['status'] === 'draft' && in_array($activity['publication_status'], ['draft', 'rejected'], true);
@@ -51,7 +49,7 @@ if ($activity) {
 $contentVersion = (string) ($activity['content_version'] ?? '');
 $publicationVersion = (string) ($activity['publication_version'] ?? '');
 if ($method === 'POST') {
-    // Preserve submitted versions/token on failure: never turn an old form into a fresh overwrite.
+    // Pertahankan versi dan token yang dikirim saat penyimpanan gagal agar formulir lama tidak menimpa data terbaru.
     $contentVersion = is_scalar($data['content_version'] ?? null) ? (string) $data['content_version'] : '';
     $publicationVersion = is_scalar($data['publication_version'] ?? null) ? (string) $data['publication_version'] : '';
     foreach (array_keys($formValues) as $field) $formValues[$field] = is_string($data[$field] ?? null) ? $data[$field] : '';

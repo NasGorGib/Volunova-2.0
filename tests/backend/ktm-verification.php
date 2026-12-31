@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../app/controllers/PermintaanManajemenPengguna.php';
 if (PHP_SAPI !== 'cli') exit(1);
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -39,10 +40,9 @@ if (in_array($mode, ['fail-audit','fail-notification'], true)) {
 if ($mode === 'restore') { $conn->query('DROP TRIGGER ktm_test_failure'); exit; }
 if ($mode === 'worker') {
     require __DIR__ . '/../../app/support/csrf.php';
-    require __DIR__ . '/../../app/models/AdminAccountManagement.php';
-    require __DIR__ . '/../../app/controllers/AdminAccountController.php';
-    $_SESSION = ['csrf_token' => $guard];
-    echo json_encode((new AdminAccountController(new AdminAccountManagement($conn)))->change((int) $argv[2], json_decode($argv[3], true), $guard)); exit;
+    require_once __DIR__ . '/../../app/models/Domain.php';
+$_SESSION = ['csrf_token' => $guard];
+    echo json_encode(change_admin_account($conn, (int) $argv[2], json_decode($argv[3], true), $guard)); exit;
 }
 if ($mode === 'protected') {
     $result = [];

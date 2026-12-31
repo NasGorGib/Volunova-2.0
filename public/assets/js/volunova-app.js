@@ -46,7 +46,7 @@
     return n;
   }
 
-  // ---- Toast ----
+  // ---- Notifikasi singkat ----
   var toastTimer;
   var toastFrame;
   function createToast() {
@@ -67,7 +67,7 @@
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 5000);
   }
 
-  // ---- Sidebar ----
+  // ---- Bilah samping ----
   function initSidebar(nav) {
     if (!nav.dataset.soonReady) {
       nav.dataset.soonReady = 'true';
@@ -119,7 +119,7 @@
           ICON.activities + '<span>Kegiatan <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></span></button>' +
           '<ul class="nav-submenu" id="organizer-submenu" hidden><li><a class="nav-subitem" href="tambah-kegiatan.php">Tambah Kegiatan</a></li>' +
           '<li><a class="nav-subitem" href="kegiatan-saya.php">Kegiatan Saya</a></li>' +
-          '<li><a class="nav-subitem" href="volunova-kegiatan.html"' + (window.location.pathname.endsWith('/volunova-kegiatan.html') ? ' aria-current="page"' : '') + '>Buka Daftar Kegiatan</a></li></ul></div>';
+          '<li><a class="nav-subitem" href="volunova-kegiatan.html"' + (window.location.pathname.endsWith('/volunova-kegiatan.html') ? ' aria-current="page"' : '') + '>Daftar kegiatan</a></li></ul></div>';
         return;
       }
       var tag = it[2] ? 'a' : 'button';
@@ -149,7 +149,7 @@
       identity.appendChild(info); header.appendChild(identity);
       document.body.insertBefore(header, document.querySelector('main'));
     }
-    // Keep one stable link across PHP/JS pages and refreshes, including cached identity-only markup.
+    // Pertahankan tautan yang sama di halaman PHP dan JavaScript saat dimuat ulang, termasuk saat versi tersimpan hanya memuat identitas akun.
     var link = header.querySelector('.notification-link');
     if (!link) {
       link = el('a', 'notification-link'); link.href = 'notifikasi.php';
@@ -192,7 +192,7 @@
       if (currentName && currentName.textContent !== session.nama) { window.location.reload(); return; }
       sessionToken = session.csrfToken || sessionToken;
       renderAccountHeader(session);
-    } catch (error) { /* Keep the last confirmed identity/count during connection failures. */ }
+    } catch (error) { /* Pertahankan identitas dan jumlah notifikasi terakhir yang berhasil dimuat jika koneksi gagal. */ }
   }
   var accountUpdatesStarted = false;
   function startAccountUpdates() {
@@ -242,7 +242,7 @@
   }
 
   window.Volunova = { init: init, el: el, request: request, role: function () { return accountRole; }, csrfToken: function () { return sessionToken; }, registrationLabel: registrationLabel, toast: toast, refreshAccountHeader: refreshAccountHeader };
-  // Server-rendered account pages initialize navigation without another session fetch.
+  // Halaman akun yang dirender server menyiapkan navigasi tanpa permintaan sesi tambahan.
   document.querySelectorAll('.sidebar').forEach(initSidebar);
   if (document.querySelector('[data-account-header]')) startAccountUpdates();
 })();

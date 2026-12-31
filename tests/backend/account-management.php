@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../app/controllers/PermintaanManajemenPengguna.php';
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -27,19 +28,19 @@ if ($mode === 'legacy') {
     $conn->query('DROP TABLE account_verification_changes,account_status_changes');
     $conn->query('ALTER TABLE users DROP FOREIGN KEY fk_user_verifier, DROP COLUMN verified_by, DROP COLUMN verified_at, DROP COLUMN verification_status, DROP COLUMN account_status, DROP COLUMN session_generation, DROP COLUMN account_version'); exit;
 }
-// Isolated prerequisite for the pre-existing account regression suite. HTTP upload is covered by verification.
+// Siapkan data terisolasi untuk suite regresi akun. Pengunggahan HTTP diperiksa oleh suite verifikasi.
 if ($mode === 'ensure-ktm') {
-    require __DIR__ . '/../../app/models/AccountVerificationRequest.php';
+    require_once __DIR__ . '/../../app/models/Domain.php';
     $id = (int) ($argv[2] ?? 0);
-    $user = (new User($conn))->findById($id);
+    $user = (new Akun($conn))->findById($id);
     $statement = $conn->prepare('SELECT user_id FROM profiles WHERE user_id=?');
     $statement->bind_param('i', $id); $statement->execute();
     if (!$user || $user['account_status'] !== 'active' || $user['verification_status'] === 'verified' || !$statement->get_result()->fetch_assoc()) { echo 'null'; exit; }
-    $requests = new AccountVerificationRequest($conn);
+    $requests = new VerifikasiAkun($conn);
     $latest = $requests->history($id)[0] ?? null;
     if (($latest['status'] ?? '') === 'pending') { echo $latest['id']; exit; }
     $image = imagecreatetruecolor(1200,800); ob_start(); imagepng($image); $bytes = ob_get_clean(); imagedestroy($image);
-    echo $requests->submit($id, (int) $user['account_version'], bin2hex(random_bytes(32)), $bytes)['id']; exit;
+    echo $requests->ajukanKtm($id, (int) $user['account_version'], bin2hex(random_bytes(32)), $bytes)['id']; exit;
 }
 if ($mode === 'protected') {
     $snapshot = [];
@@ -51,10 +52,9 @@ if ($mode === 'protected') {
 }
 if ($mode === 'worker') {
     require __DIR__ . '/../../app/support/csrf.php';
-    require __DIR__ . '/../../app/models/AdminAccountManagement.php';
-    require __DIR__ . '/../../app/controllers/AdminAccountController.php';
-    $_SESSION = ['csrf_token' => $guard];
-    echo json_encode((new AdminAccountController(new AdminAccountManagement($conn)))->change((int) $argv[2], json_decode($argv[3], true), $guard)); exit;
+    require_once __DIR__ . '/../../app/models/Domain.php';
+$_SESSION = ['csrf_token' => $guard];
+    echo json_encode(change_admin_account($conn, (int) $argv[2], json_decode($argv[3], true), $guard)); exit;
 }
 if ($mode === 'fail-audit') {
     $conn->query("CREATE TRIGGER reject_test_status BEFORE INSERT ON account_status_changes FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Test audit unavailable'");
@@ -70,8 +70,8 @@ if ($mode === 'hold-deactivate') {
     $conn->commit(); exit;
 }
 if ($mode === 'registration-worker') {
-    require __DIR__ . '/../../app/models/ActivityRegistration.php';
-    try { echo json_encode((new ActivityRegistration($conn))->submit(3,3)); }
+    require_once __DIR__ . '/../../app/models/Domain.php';
+    try { echo json_encode((new PendaftaranKegiatan($conn))->daftar(3,3)); }
     catch (ActivityRegistrationException $error) { echo json_encode(['code' => $error->reason]); } exit;
 }
 if ($mode === 'activate-test-volunteer') { $conn->query("UPDATE users SET account_status='active' WHERE id=3"); exit; }

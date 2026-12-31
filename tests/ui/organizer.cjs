@@ -109,7 +109,7 @@ let setup = false, legacySetup = false, server, browser;
   assert.equal((await (await mine(one, activity.id)).json()).activity.id, activity.id);
   assert.equal((await volunteer.client.get('/kegiatan.php?id=' + activity.id)).status(), 404);
   assert(!(await (await volunteer.client.get('/kegiatan.php')).json()).activities.some(a => a.id === activity.id));
-  assert.equal((await volunteer.client.post('/daftar_kegiatan.php', { headers: { 'X-CSRF-Token': volunteer.token }, data: { activity_id: activity.id } })).status(), 422); // incomplete profile, never reserves a draft
+  assert.equal((await volunteer.client.post('/daftar_kegiatan.php', { headers: { 'X-CSRF-Token': volunteer.token }, data: { activity_id: activity.id } })).status(), 422); // Profil belum lengkap. Pendaftaran pada draft tidak mencadangkan kuota.
   assert.equal(inspect().registrations.length, 1);
   const repeat = await create(one, { ...draftData, judul: 'Attempted overwrite' });
   assert.equal(repeat.status(), 200); assert.equal((await repeat.json()).activity.judul, draftData.judul);

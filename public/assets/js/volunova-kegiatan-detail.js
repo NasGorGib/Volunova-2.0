@@ -98,7 +98,7 @@ Volunova.init({
           if (error.data && error.data.activity) activity = error.data.activity;
           if (error.code === 'ALREADY_REGISTERED' && !activity.pendaftaran) {
             try { activity = (await Volunova.request('kegiatan.php?id=' + encodeURIComponent(activity.id))).activity; }
-            catch (refreshError) { /* Pesan error di bawah tetap menyediakan pemulihan. */ }
+            catch (refreshError) { /* Pesan kesalahan di bawah tetap menyediakan cara untuk mencoba lagi. */ }
           }
           updateStatus();
           errorBox.appendChild(el('p', '', error.message || 'Tidak dapat terhubung ke server. Muat ulang halaman untuk memeriksa status pengajuan.'));

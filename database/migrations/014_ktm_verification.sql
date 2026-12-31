@@ -1,4 +1,4 @@
--- KTM images exist only while a submission is pending. Final decisions retain metadata.
+-- Foto KTM hanya disimpan selama pengajuan menunggu. Metadata keputusan akhir tetap disimpan.
 CREATE TABLE IF NOT EXISTS account_verification_requests (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -35,8 +35,8 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 
 ALTER TABLE account_verification_changes MODIFY action ENUM('verify','unverify','profile_changed','reject_verification') NOT NULL;
 
--- User decision: existing Volunteer/Organizer verification must be resubmitted with a KTM.
--- The marker and reset are committed together; repeating migrations never revokes a new KTM approval.
+-- Sesuai keputusan pengguna, Volunteer dan Organizer yang sudah terverifikasi perlu mengajukan ulang dengan KTM.
+-- Penanda migrasi dan pengaturan ulang status disimpan dalam satu transaksi agar migrasi ulang tidak membatalkan persetujuan KTM yang baru.
 START TRANSACTION;
 INSERT IGNORE INTO schema_migrations(name) VALUES ('014_ktm_verification');
 SET @apply_ktm_policy = ROW_COUNT();

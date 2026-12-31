@@ -1,4 +1,4 @@
--- Existing activities remain uncategorized; no history or ownership is inferred.
+-- Biarkan kegiatan lama tanpa kategori. Riwayat dan kepemilikan tidak ditebak.
 SET @category_missing = NOT EXISTS (
     SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
     AND TABLE_NAME='activities' AND COLUMN_NAME='category'

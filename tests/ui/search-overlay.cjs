@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { default: AxeBuilder } = require('@axe-core/playwright');
 
-// Exercise the same enhancement on each role's real server-rendered GET form.
+// Uji peningkatan yang sama pada formulir GET asli yang dirender server untuk setiap peran.
 module.exports = async function checkSearchOverlay(page, label, out) {
   const originalUrl = page.url();
   const opener = page.getByRole('button', { name: label, exact: true });
@@ -48,7 +48,7 @@ module.exports = async function checkSearchOverlay(page, label, out) {
   await page.screenshot({ path: path.join(out, 'search-overlay-mobile.png') });
   await page.mouse.click(2, 2); await dialog.waitFor({ state: 'hidden' });
 
-  // Select-only lists must still submit natively, including hidden activity_id.
+  // Formulir yang hanya memakai daftar pilihan tetap harus terkirim tanpa JavaScript, termasuk kolom tersembunyi activity_id.
   const select = form.locator('select');
   if (await select.count()) {
     await opener.click();
