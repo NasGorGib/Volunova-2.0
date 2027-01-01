@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../app/controllers/PermintaanKehadiran.php';
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -7,17 +8,16 @@ if (!preg_match('/^volunova_test_attendance_awards_[a-z0-9_]+$/', $database) || 
 $conn = new mysqli(getenv('VOLUNOVA_DB_HOST') ?: '127.0.0.1',getenv('VOLUNOVA_DB_USER') ?: 'root',getenv('VOLUNOVA_DB_PASSWORD') ?: '',$database,(int)(getenv('VOLUNOVA_DB_PORT') ?: 3306));
 $conn->set_charset('utf8mb4');$conn->query("SET time_zone = '+07:00'");date_default_timezone_set('Asia/Jakarta');
 if (!hash_equals($guard,$conn->query('SELECT token FROM test_run_guard')->fetch_assoc()['token'])) exit(1);
-require __DIR__ . '/../../app/models/ActivityAttendance.php';
-require __DIR__ . '/../../app/controllers/AttendanceController.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
 $mode = $argv[1] ?? 'inspect';
 if ($mode === 'legacy') {
     $id=(int)$conn->query('SELECT id FROM activity_registrations WHERE activity_id=3 AND user_id=1')->fetch_assoc()['id'];
-    (new ActivityAttendance($conn))->record(11,3,$id,0,'present');
+    (new Kehadiran($conn))->catat(11,3,$id,0,'present');
     $id=(int)$conn->query('SELECT id FROM activity_registrations WHERE activity_id=11 AND user_id=1')->fetch_assoc()['id'];
-    (new ActivityAttendance($conn))->record(11,11,$id,0,'present');
-    (new ActivityAttendance($conn))->record(11,11,$id,1,'absent');
-    // Reconstruct a real pre-removal XP schema with both active and revoked certificates.
+    (new Kehadiran($conn))->catat(11,11,$id,0,'present');
+    (new Kehadiran($conn))->catat(11,11,$id,1,'absent');
+    // Buat ulang skema sebelum XP dihapus, beserta sertifikat aktif dan sertifikat yang dicabut.
     $conn->query('ALTER TABLE participation_awards ADD COLUMN xp_amount INT UNSIGNED NOT NULL DEFAULT 100, ADD CONSTRAINT chk_award_xp CHECK (xp_amount > 0)');
     $conn->multi_query(file_get_contents(__DIR__ . '/../../database/migrations/007_participation_awards.sql'));
     do { if ($result=$conn->store_result()) $result->free(); } while ($conn->more_results() && $conn->next_result());
@@ -40,7 +40,7 @@ if ($mode === 'long-title') {
 if ($mode === 'recipient-organizer') {$conn->query("UPDATE users SET role='organizer' WHERE id=7");exit;}
 if ($mode === 'worker') {
     $_SESSION=['csrf_token'=>str_repeat('a',64)];
-    echo json_encode((new AttendanceController(new ActivityAttendance($conn)))->record(11,json_decode($argv[2],true),$_SESSION['csrf_token']));exit;
+    echo json_encode(record_attendance($conn, 11,json_decode($argv[2],true),$_SESSION['csrf_token']));exit;
 }
 echo json_encode([
     'registrations'=>$conn->query('SELECT * FROM activity_registrations ORDER BY id')->fetch_all(MYSQLI_ASSOC),

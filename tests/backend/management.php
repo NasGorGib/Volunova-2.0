@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../app/controllers/PermintaanKegiatan.php';
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -8,9 +9,7 @@ $conn = new mysqli(getenv('VOLUNOVA_DB_HOST') ?: '127.0.0.1', getenv('VOLUNOVA_D
 $conn->set_charset('utf8mb4'); $conn->query("SET time_zone = '+07:00'");
 date_default_timezone_set('Asia/Jakarta');
 if (!hash_equals($guard, $conn->query('SELECT token FROM test_run_guard')->fetch_assoc()['token'])) exit(1);
-require __DIR__ . '/../../app/models/ActivityManagement.php';
-require __DIR__ . '/../../app/controllers/ActivityManagementController.php';
-require __DIR__ . '/../../app/models/ActivityPublication.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
 $mode = $argv[1] ?? 'inspect';
 if ($mode === 'configure') {
@@ -21,10 +20,10 @@ if ($mode === 'configure') {
 }
 if ($mode === 'worker') {
     $_SESSION = ['csrf_token' => $guard];
-    echo json_encode((new ActivityManagementController(new ActivityManagement($conn)))->handle((int) $argv[2], json_decode($argv[4], true), $guard, $argv[3])); exit;
+    echo json_encode(handle_activity_management($conn, (int) $argv[2], json_decode($argv[4], true), $guard, $argv[3])); exit;
 }
 if ($mode === 'submit') {
-    try { echo json_encode(['ok' => true] + (new ActivityPublication($conn))->submit(1, (int) $argv[2], (int) $argv[3])); }
+    try { echo json_encode(['ok' => true] + (new PublikasiKegiatan($conn))->ajukan(1, (int) $argv[2], (int) $argv[3])); }
     catch (PublicationException $error) { echo json_encode(['ok' => false, 'code' => $error->reason]); } exit;
 }
 if ($mode === 'hold') {
@@ -37,7 +36,7 @@ if ($mode === 'soon') {
 }
 if ($mode === 'raw-worker') {
     $data = json_decode($argv[2], true);
-    try { echo json_encode(['ok' => true] + (new ActivityManagement($conn))->change(1, $data['id'], 0, 0, $data['token'], 'edit', $data['values'])); }
+    try { echo json_encode(['ok' => true] + (new Kegiatan($conn))->change(1, $data['id'], 0, 0, $data['token'], 'edit', $data['values'])); }
     catch (ActivityManagementException $error) { echo json_encode(['ok' => false, 'code' => $error->reason]); } exit;
 }
 if ($mode === 'with-registration') {

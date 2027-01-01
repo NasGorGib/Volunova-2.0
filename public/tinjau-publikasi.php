@@ -1,16 +1,16 @@
 <?php
+require_once __DIR__ . '/../app/controllers/PermintaanPublikasiKegiatan.php';
 require __DIR__ . '/../config/bootstrap.php';
 require __DIR__ . '/../app/support/auth.php';
 require __DIR__ . '/../app/support/csrf.php';
-require __DIR__ . '/../app/models/ActivityPublication.php';
-require __DIR__ . '/../app/controllers/PublicationController.php';
+require_once __DIR__ . '/../app/models/Domain.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST'); out(false, 'Metode permintaan tidak didukung.', ['code' => 'METHOD_NOT_ALLOWED'], 405);
 }
-$account = requireAccountRole($conn, User::ROLE_ADMIN);
+$account = requireAccountRole($conn, Akun::ROLE_ADMIN);
 $isJson = str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json');
 $data = $isJson ? input() : $_POST;
-$result = (new PublicationController(new ActivityPublication($conn)))->handle((int) $account['id'], $data, $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($data['csrf_token'] ?? null), true);
+$result = handle_publication($conn, (int) $account['id'], $data, $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($data['csrf_token'] ?? null), true);
 if ($isJson) {
     $status = $result['status']; unset($result['status']); out($result['ok'], $result['message'], $result, $status);
 }

@@ -1,4 +1,4 @@
--- Existing profiles are not evidence of historical verification.
+-- Profil lama tidak menjadi bukti bahwa akun pernah diverifikasi.
 SET @verification_missing = NOT EXISTS (
     SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
     AND TABLE_NAME='users' AND COLUMN_NAME='verification_status'

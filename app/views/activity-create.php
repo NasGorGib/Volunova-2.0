@@ -11,9 +11,9 @@ $saveLabel = $isEditing ? 'Simpan perubahan sebagai draft' : 'Simpan sebagai dra
   <title><?= $pageTitle ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20270101-organizer-ui">
   <link rel="stylesheet" href="assets/css/volunova-organizer.css">
-  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+  <script src="assets/js/volunova-app.js?v=20270101-organizer-ui" defer></script>
   <script src="assets/js/volunova-activity-create.js" defer></script>
 </head>
 <body class="app-page">
@@ -47,7 +47,7 @@ $saveLabel = $isEditing ? 'Simpan perubahan sebagai draft' : 'Simpan sebagai dra
             <label for="f_category">Kategori kegiatan (opsional)</label>
             <select id="f_category" name="category" aria-describedby="h_category e_category"<?= isset($errors['category']) ? ' aria-invalid="true"' : '' ?>>
               <option value="">Belum dikategorikan</option>
-              <?php foreach (ActivityCategory::OPTIONS as $code => $label): ?><option value="<?= $code ?>"<?= ($formValues['category'] ?? '') === $code ? ' selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
+              <?php foreach (KatalogKegiatan::OPTIONS as $code => $label): ?><option value="<?= $code ?>"<?= ($formValues['category'] ?? '') === $code ? ' selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
             </select>
             <p class="field-hint" id="h_category">Pilih satu kategori yang paling sesuai dengan kegiatan.</p>
             <p class="error" id="e_category"><?= escapeHtml($errors['category'] ?? '') ?></p>

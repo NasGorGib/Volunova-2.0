@@ -4,9 +4,9 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require __DIR__ . '/../config/bootstrap.php';
-require __DIR__ . '/../app/models/ParticipationAward.php';
+require_once __DIR__ . '/../app/models/Domain.php';
 try {
-    $result = (new ParticipationAward($conn))->syncExisting();
+    $result = (new Sertifikat($conn))->syncExisting();
     echo 'Sinkronisasi Sertifikat: ' . $result['processed'] . ' pengajuan diperiksa; ' . $result['failed'] . " gagal.\n";
     exit($result['failed'] ? 1 : 0);
 } catch (Throwable $error) {

@@ -1,5 +1,5 @@
 <?php
-// Password is read from stdin so it does not appear in command-line arguments/history.
+// Kata sandi dibaca dari stdin agar tidak muncul pada argumen atau riwayat baris perintah.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $options = getopt('', ['username:', 'email:', 'password-stdin']);
 if (!isset($options['username'], $options['email']) || !array_key_exists('password-stdin', $options)) {

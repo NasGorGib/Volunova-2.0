@@ -1,4 +1,4 @@
-/* Form masuk/daftar berbagi gaya yang sama dan dapat dicache antarnavigasi. */
+/* Form masuk/daftar berbagi gaya yang sama dan dapat disimpan sementara oleh peramban saat pengguna berpindah halaman. */
 .auth-page {
   min-block-size: 100vh;
   min-block-size: 100dvh;

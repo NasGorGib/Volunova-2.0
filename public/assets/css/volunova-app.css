@@ -9,7 +9,7 @@ body {
 a { color: inherit; text-decoration: none; }
 body.pending .main { visibility: hidden; }
 
-/* ---- Sidebar ---- */
+/* ---- Bilah samping ---- */
 .sidebar {
   position: fixed; top: 0; bottom: 0; left: 0; width: 96px; z-index: 10;
   display: flex; flex-direction: column; align-items: center; gap: .4rem;
@@ -142,7 +142,7 @@ dl.info dd { margin: 0; color: var(--muted); }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* ---- Tombol tambahan dan pesan error ---- */
+/* ---- Tombol tambahan dan pesan kesalahan ---- */
 .btn-outline { background: #fff; color: var(--green); border-color: var(--green); }
 .btn-outline:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--green-soft); }
 .btn:disabled { opacity: .65; cursor: progress; }
@@ -153,7 +153,7 @@ dl.info dd { margin: 0; color: var(--muted); }
 }
 .alert[hidden] { display: none; }
 
-/* ---- Profile ---- */
+/* ---- Profil ---- */
 [hidden] { display: none !important; }
 .profile-head { display: flex; align-items: center; gap: 1.25rem; }
 .profile-head > div { min-width: 0; max-width: 100%; }
@@ -218,7 +218,7 @@ dl.info dd { margin: 0; color: var(--muted); }
   .rows dd { text-align: left; }
 }
 
-/* ---- HP: sidebar menjadi bilah bawah ---- */
+/* ---- Ponsel: bilah samping berpindah ke bawah ---- */
 @media (max-width: 720px) {
   html { scroll-padding-block-end: calc(8rem + env(safe-area-inset-bottom, 0px)); }
   .sidebar {
@@ -235,7 +235,7 @@ dl.info dd { margin: 0; color: var(--muted); }
   .sidebar-logout .nav-item { inline-size: 100%; }
   .sidebar .nav-group { inline-size: auto; flex: 1 1 0; }
   .sidebar .nav-group > .nav-item { inline-size: 100%; }
-  /* The submenu floats above the bottom bar so its main buttons never move. */
+  /* Submenu mengambang di atas bilah bawah agar posisi tombol utama tetap. */
   .sidebar .nav-submenu {
     position: absolute; inset-inline: .5rem; inset-block-end: calc(100% + .5rem);
     max-block-size: 40vh; max-block-size: 40dvh; overflow-y: auto;
@@ -264,7 +264,7 @@ dl.info dd { margin: 0; color: var(--muted); }
   .nav-item > svg { inline-size: 20px; block-size: 20px; }
 }
 
-/* Shared search/filter overlays for every role. */
+/* Panel pencarian dan filter bersama untuk semua peran. */
 .activity-search-controls { margin-block: 1.5rem 2rem; }
 .activity-search-controls p { margin-block: .65rem 0; color: var(--muted); }
 .activity-search-dialog {

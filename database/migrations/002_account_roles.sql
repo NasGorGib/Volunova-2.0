@@ -1,4 +1,4 @@
--- Existing accounts deliberately remain unselected; no account becomes Organizer automatically.
+-- Akun lama tetap belum memilih peran. Peran Organizer tidak diberikan secara otomatis.
 SET @volunova_role_exists = (
     SELECT COUNT(*) FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role'

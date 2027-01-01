@@ -1,4 +1,4 @@
--- Preserve every existing activity and decision. Removal only marks an activity.
+-- Pertahankan seluruh data kegiatan dan keputusan lama. Penghapusan hanya menandai kegiatan.
 SET @management_missing = NOT EXISTS (
     SELECT 1 FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'activities' AND COLUMN_NAME = 'content_version'

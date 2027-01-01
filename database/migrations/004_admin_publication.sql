@@ -1,4 +1,4 @@
--- Expand allowed stored roles without changing any existing account's choice.
+-- Tambahkan pilihan peran yang dapat disimpan tanpa mengubah pilihan akun lama.
 ALTER TABLE users MODIFY COLUMN role ENUM('volunteer', 'organizer', 'admin') NULL DEFAULT NULL;
 
 SET @publication_was_missing = NOT EXISTS(
@@ -21,6 +21,6 @@ PREPARE publication_migration FROM @add_publication;
 EXECUTE publication_migration;
 DEALLOCATE PREPARE publication_migration;
 
--- Keep previously public/demo activities public, without fabricating a reviewer or review date.
+-- Pertahankan publikasi kegiatan umum atau demo lama. Biarkan peninjau dan tanggal peninjauan kosong jika tidak tercatat.
 UPDATE activities SET publication_status = 'approved'
 WHERE @publication_was_missing AND status IN ('active', 'completed') AND publication_status = 'draft' AND publication_version = 0;

@@ -15,8 +15,8 @@ $directoryUrl = static fn (array $overrides = []) => 'admin-pengguna.php?' . htt
   <title><?= $user ? 'Detail Pengguna' : 'Manajemen Pengguna' ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
-  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20270101-organizer-ui">
+  <script src="assets/js/volunova-app.js?v=20270101-organizer-ui" defer></script>
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
   <link rel="stylesheet" href="assets/css/volunova-admin-users.css">
   <link rel="stylesheet" href="assets/css/volunova-verification.css?v=20261225-ktm">

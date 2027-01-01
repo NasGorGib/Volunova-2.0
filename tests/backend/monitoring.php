@@ -1,5 +1,5 @@
 <?php
-// Shares representative fixtures with the Admin directory, still guarded per run.
+// Berbagi data uji dengan direktori Admin, dengan pembatasan akses untuk setiap pengujian.
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -35,17 +35,16 @@ if ($mode==='bulk') {
     exit;
 }
 if ($mode==='correct') {
-    require __DIR__.'/../../app/models/Activity.php';
-    require __DIR__.'/../../app/models/ActivityAttendance.php';
-    $id=(int)$conn->query('SELECT id FROM activity_registrations WHERE activity_id=10 AND user_id=3')->fetch_assoc()['id'];
-    (new ActivityAttendance($conn))->record(1,10,$id,1,'absent'); exit;
+    require_once __DIR__ . '/../../app/models/Domain.php';
+$id=(int)$conn->query('SELECT id FROM activity_registrations WHERE activity_id=10 AND user_id=3')->fetch_assoc()['id'];
+    (new Kehadiran($conn))->catat(1,10,$id,1,'absent'); exit;
 }
 if ($mode==='fail-read') { $conn->query('RENAME TABLE participation_awards TO awards_unavailable'); exit; }
 if ($mode==='restore-read') { $conn->query('RENAME TABLE awards_unavailable TO participation_awards'); exit; }
 if ($mode==='only-deleted') { $conn->query('UPDATE activities SET deleted_at=NOW(),deleted_by=1'); exit; }
 if ($mode==='sql-mode') {
-    require __DIR__.'/../../app/models/ActivityMonitoring.php';
+    require_once __DIR__ . '/../../app/models/Domain.php';
     $conn->query("SET SESSION sql_mode='NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES'");
-    echo json_encode(array_column((new ActivityMonitoring($conn))->read(['q'=>'%'])['activities'],'id')); exit;
+    echo json_encode(array_column((new MonitoringKegiatan($conn))->pantauKegiatan(['q'=>'%'])['activities'],'id')); exit;
 }
 throw new RuntimeException('Unknown monitoring fixture mode.');

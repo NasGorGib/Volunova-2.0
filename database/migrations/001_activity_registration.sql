@@ -1,4 +1,4 @@
--- Tambahan non-destruktif untuk database Volunova yang sudah memiliki users.
+-- Penambahan skema untuk basis data Volunova yang sudah memiliki tabel users.
 CREATE TABLE IF NOT EXISTS activities (
   id                    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   judul                 VARCHAR(180) NOT NULL,

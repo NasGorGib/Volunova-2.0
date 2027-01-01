@@ -1,4 +1,4 @@
-/* Shared progressive enhancement for GET search/filter forms across all roles. */
+/* Peningkatan bertahap untuk formulir GET pencarian dan filter pada semua peran. */
 (function () {
   'use strict';
 
@@ -38,8 +38,8 @@
     if (catalogue) form.querySelector('[type="submit"]').textContent = 'Tampilkan hasil';
     var keyword = form.elements.q;
     if (keyword) {
-      // Native search inputs consume Escape to erase text before the dialog can dismiss.
-      // Keep search semantics/keyboard hints while letting the native dialog own Escape.
+      // Kolom pencarian bawaan memakai Escape untuk menghapus teks sebelum dialog dapat ditutup.
+      // Pertahankan makna kolom pencarian dan petunjuk papan ketik sambil membiarkan dialog bawaan menangani Escape.
       keyword.type = 'text'; keyword.setAttribute('role', 'searchbox');
       keyword.setAttribute('inputmode', 'search'); keyword.setAttribute('autofocus', '');
     }
@@ -68,7 +68,7 @@
     window.addEventListener('pageshow', updateSummary);
     form.searchOverlay = { show: show, hide: hide, isOpen: function () { return dialog.open; }, updateSummary: updateSummary };
     updateSummary();
-    // Native GET validation errors remain visible after a server-rendered response.
+    // Pesan kesalahan validasi GET tetap terlihat setelah server merender respons.
     var invalid = form.querySelector('[aria-invalid="true"]');
     if (invalid) { show(); invalid.focus(); }
   }

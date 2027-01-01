@@ -1,13 +1,13 @@
 <?php
 require __DIR__ . '/../config/bootstrap.php';
 require __DIR__ . '/../app/support/auth.php';
-require __DIR__ . '/../app/models/AccountVerificationRequest.php';
+require_once __DIR__ . '/../app/models/Domain.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') { header('Allow: GET'); out(false, 'Metode permintaan tidak didukung.', [], 405); }
 $account = requireAccountRole($conn);
 $id = is_string($_GET['id'] ?? null) ? filter_var($_GET['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
 if ($id === false) { http_response_code(404); exit; }
 try {
-    $bytes = (new AccountVerificationRequest($conn))->image((int) $account['id'], $account['role'], $id);
+    $bytes = (new VerifikasiAkun($conn))->image((int) $account['id'], $account['role'], $id);
 } catch (Throwable $error) {
     error_log('Volunova KTM image: ' . $error->getMessage());
     http_response_code(500); exit;

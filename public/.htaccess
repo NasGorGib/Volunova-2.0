@@ -1,5 +1,5 @@
-# Private HTML shells must pick up current asset versions after a UI update.
-# PHP account pages already send no-store through config/bootstrap.php.
+# Halaman HTML privat perlu memuat versi aset terbaru setelah perubahan tampilan.
+# Halaman akun PHP sudah mengirim no-store melalui config/bootstrap.php.
 <IfModule mod_headers.c>
   <FilesMatch "^volunova-(home|profile|kegiatan|kegiatan-detail)\.html$">
     Header always set Cache-Control "no-store"

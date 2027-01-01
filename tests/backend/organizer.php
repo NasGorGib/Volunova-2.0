@@ -1,9 +1,10 @@
 <?php
+require_once __DIR__ . '/../../app/controllers/PermintaanKegiatan.php';
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-require __DIR__ . '/../../app/models/Activity.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
-require __DIR__ . '/../../app/controllers/OrganizerActivityController.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
 $guard = getenv('VOLUNOVA_TEST_RUN_TOKEN') ?: '';
 if (!preg_match('/^volunova_test_organizer_[a-z0-9_]+$/', $database) || strlen($guard) < 16) throw new RuntimeException('Owned test database required.');
@@ -49,10 +50,10 @@ if ($mode === 'inspect') {
 if ($mode === 'worker') {
     $_SESSION = ['csrf_token' => $guard];
     $data = json_decode($argv[3], true);
-    echo json_encode((new OrganizerActivityController(new Activity($conn)))->create((int) $argv[2], $data, $guard)); exit;
+    echo json_encode(create_organizer_activity($conn, (int) $argv[2], $data, $guard)); exit;
 }
 if ($mode === 'publish') {
-    // Test-only transition; the application has no publication endpoint yet.
+    // Transisi langsung ini khusus untuk menyiapkan data uji.
     $id = (int) $argv[2]; $conn->query("UPDATE activities SET status = 'active', publication_status = 'approved' WHERE id = $id"); exit;
 }
 if ($mode === 'constraints') {

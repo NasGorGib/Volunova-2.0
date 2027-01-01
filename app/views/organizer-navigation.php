@@ -14,7 +14,7 @@
     <ul class="nav-submenu" id="organizer-submenu">
       <li><a class="nav-subitem" href="tambah-kegiatan.php"<?= ($activeOrganizerPage ?? '') === 'new' ? ' aria-current="page"' : '' ?>>Tambah Kegiatan</a></li>
       <li><a class="nav-subitem" href="kegiatan-saya.php"<?= ($activeOrganizerPage ?? '') === 'mine' ? ' aria-current="page"' : '' ?>>Kegiatan Saya</a></li>
-      <li><a class="nav-subitem" href="volunova-kegiatan.html"<?= ($activeOrganizerPage ?? '') === 'catalogue' ? ' aria-current="page"' : '' ?>>Buka Daftar Kegiatan</a></li>
+      <li><a class="nav-subitem" href="volunova-kegiatan.html"<?= ($activeOrganizerPage ?? '') === 'catalogue' ? ' aria-current="page"' : '' ?>>Daftar kegiatan</a></li>
     </ul>
   </div>
   <?php require __DIR__ . '/sidebar-logout.php'; ?>

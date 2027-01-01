@@ -14,13 +14,13 @@ $registrationLabels = ['pending' => 'Menunggu verifikasi', 'accepted' => 'Diteri
   <title>VOLUNOVA | Daftar Kegiatan</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20270101-organizer-ui">
   <link rel="stylesheet" href="assets/css/volunova-kegiatan.css">
-  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+  <script src="assets/js/volunova-app.js?v=20270101-organizer-ui" defer></script>
   <script src="assets/js/volunova-activity-search.js" defer></script>
 </head>
 <body class="app-page">
-  <?php require __DIR__ . ($account['role'] === User::ROLE_ORGANIZER ? '/organizer-navigation.php' : '/volunteer-navigation.php'); ?>
+  <?php require __DIR__ . ($account['role'] === Akun::ROLE_ORGANIZER ? '/organizer-navigation.php' : '/volunteer-navigation.php'); ?>
   <main class="main"><div class="container">
     <p class="crumb"><a href="volunova-home.html">Beranda</a> &rsaquo; Daftar Kegiatan</p>
     <h1 id="main-content" tabindex="-1">Daftar Kegiatan</h1>
@@ -30,7 +30,7 @@ $registrationLabels = ['pending' => 'Menunggu verifikasi', 'accepted' => 'Diteri
       <form action="daftar-kegiatan.php" method="get" class="activity-filters" aria-labelledby="filterHeading">
         <h2 id="filterHeading">Temukan kegiatan</h2>
         <div class="field"><label for="category">Kategori kegiatan</label><select id="category" name="category" aria-describedby="categoryError"<?= isset($errors['category']) ? ' aria-invalid="true"' : '' ?>>
-          <?php foreach (['all'=>'Semua kategori','uncategorized'=>'Belum dikategorikan'] + ActivityCategory::OPTIONS as $code=>$label): ?><option value="<?= $code ?>"<?= ($filters['category'] ?? 'all') === $code ? ' selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
+          <?php foreach (['all'=>'Semua kategori','uncategorized'=>'Belum dikategorikan'] + KatalogKegiatan::OPTIONS as $code=>$label): ?><option value="<?= $code ?>"<?= ($filters['category'] ?? 'all') === $code ? ' selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
         </select><p id="categoryError" class="filter-error"<?= isset($errors['category']) ? '' : ' hidden' ?>><?= escapeHtml($errors['category'] ?? '') ?></p></div>
         <?php foreach (['q' => ['Kata kunci', 'search', 100], 'lokasi' => ['Lokasi', 'text', 255]] as $key => [$label, $type, $limit]): ?>
           <div class="field">

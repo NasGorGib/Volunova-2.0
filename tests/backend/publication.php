@@ -1,9 +1,9 @@
 <?php
-// Only operates on a guarded database provisioned by organizer.php for this suite.
+require_once __DIR__ . '/../../app/controllers/PermintaanPublikasiKegiatan.php';
+// Skrip ini hanya memakai basis data yang disiapkan oleh organizer.php dan dilindungi untuk suite ini.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-require __DIR__ . '/../../app/models/ActivityPublication.php';
-require __DIR__ . '/../../app/controllers/PublicationController.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
 $guard = getenv('VOLUNOVA_TEST_RUN_TOKEN') ?: '';
@@ -26,7 +26,7 @@ if ($mode === 'legacy') {
 }
 if ($mode === 'worker') {
     $_SESSION = ['csrf_token' => $guard];
-    echo json_encode((new PublicationController(new ActivityPublication($conn)))->handle((int) $argv[2], json_decode($argv[3], true), $guard, ($argv[4] ?? '') === 'review'));
+    echo json_encode(handle_publication($conn, (int) $argv[2], json_decode($argv[3], true), $guard, ($argv[4] ?? '') === 'review'));
     exit;
 }
 if ($mode === 'hold-expiry') {

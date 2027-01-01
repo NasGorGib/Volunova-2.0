@@ -1,12 +1,11 @@
 <?php
-// Fixture dan pemeriksaan integrasi hanya untuk database uji yang dibuat run ini.
+// Data awal dan pemeriksaan integrasi hanya memakai basis data yang dibuat untuk pengujian ini.
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-require __DIR__ . '/../../app/models/Activity.php';
-require __DIR__ . '/../../app/models/ActivityRegistration.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
 $guard = getenv('VOLUNOVA_TEST_RUN_TOKEN') ?: '';
 if (!preg_match('/^volunova_test_[a-z0-9_]+$/', $database) || strlen($guard) < 16) {
@@ -29,7 +28,7 @@ function importSql(mysqli $conn, string $sql): void
     while ($conn->more_results() && $conn->next_result());
 }
 if ($mode === 'setup' || $mode === 'setup-empty') {
-    // CREATE tanpa IF NOT EXISTS mencegah pemakaian ulang database milik run lain.
+    // CREATE tanpa IF NOT EXISTS mencegah pemakaian ulang basis data milik pengujian lain.
     $conn->query("CREATE DATABASE `$database` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     $conn->select_db($database);
     $conn->query('CREATE TABLE test_run_guard (token VARCHAR(100) NOT NULL)');
@@ -100,25 +99,25 @@ if ($mode === 'hold-deadline') {
     $conn->commit();
     exit;
 }
-$registrations = new ActivityRegistration($conn);
-$activities = new Activity($conn);
+$registrations = new PendaftaranKegiatan($conn);
+$activities = new Kegiatan($conn);
 if (in_array($mode, ['worker', 'worker-last-seat', 'worker-deadline'], true)) {
     $userId = $mode === 'worker' ? 5 : (int) ($argv[2] ?? 0);
     $activityId = $mode === 'worker' ? 7 : ($mode === 'worker-last-seat' ? 11 : 13);
-    try { echo json_encode(['ok' => true, 'registration' => $registrations->submit($userId, $activityId)]); }
+    try { echo json_encode(['ok' => true, 'registration' => $registrations->daftar($userId, $activityId)]); }
     catch (ActivityRegistrationException $error) { echo json_encode(['ok' => false, 'code' => $error->reason]); }
     exit;
 }
 $checks = [];
-$first = $registrations->submit(1, 1);
+$first = $registrations->daftar(1, 1);
 check($first['status'] === 'pending', 'New registration must be pending.');
-check($activities->findForUser(1, 1)['sisa_kuota'] === 9, 'Pending applications must reserve a seat immediately.');
-check($activities->findForUser(1, 1)['pengajuan_menunggu'] === 1, 'Pending count must match stored applications.');
-check($activities->findForUser(1, 2)['pendaftaran'] === null, 'Another user must not see the registration.');
+check((new KatalogKegiatan($conn))->lihatDetail(1, 1)['sisa_kuota'] === 9, 'Pending applications must reserve a seat immediately.');
+check((new KatalogKegiatan($conn))->lihatDetail(1, 1)['pengajuan_menunggu'] === 1, 'Pending count must match stored applications.');
+check((new KatalogKegiatan($conn))->lihatDetail(1, 2)['pendaftaran'] === null, 'Another user must not see the registration.');
 $checks[] = 'Persist pending registration, reserve quota immediately, and scope status to its owner';
 foreach ([1 => 'ALREADY_REGISTERED', 2 => 'ACTIVITY_FULL', 3 => 'REGISTRATION_CLOSED', 4 => 'REGISTRATION_CLOSED',
     5 => 'ACTIVITY_NOT_FOUND', 6 => 'REGISTRATION_CLOSED', 9 => 'ALREADY_REGISTERED', 999 => 'ACTIVITY_NOT_FOUND'] as $id => $reason) {
-    try { $registrations->submit(1, $id); throw new RuntimeException('Expected conflict for ' . $id); }
+    try { $registrations->daftar(1, $id); throw new RuntimeException('Expected conflict for ' . $id); }
     catch (ActivityRegistrationException $error) { check($error->reason === $reason, 'Wrong conflict for ' . $id); }
 }
 $checks[] = 'Duplicate, full, expired, started, draft, completed, rejected, and unknown activity guards';
@@ -127,26 +126,26 @@ try {
     throw new RuntimeException('Unique index did not reject duplicate.');
 } catch (mysqli_sql_exception $error) { check($error->getCode() === 1062, 'Expected duplicate-key failure.'); }
 $checks[] = 'Database unique constraint prevents direct duplicate inserts';
-try { $registrations->submit(999999, 8); throw new RuntimeException('Unknown account was allowed.'); }
+try { $registrations->daftar(999999, 8); throw new RuntimeException('Unknown account was allowed.'); }
 catch (ActivityRegistrationException $error) { check($error->reason === 'ROLE_FORBIDDEN', 'Expected account authorization failure.'); }
 $conn->query("CREATE TRIGGER reject_test_registration BEFORE INSERT ON activity_registrations FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Test storage unavailable'");
-try { $registrations->submit(10, 8); throw new RuntimeException('Insert should fail.'); }
+try { $registrations->daftar(10, 8); throw new RuntimeException('Insert should fail.'); }
 catch (mysqli_sql_exception $error) { check($error->getCode() === 1644, 'Expected storage failure.'); }
 $conn->query('DROP TRIGGER reject_test_registration');
 check((int) $conn->query('SELECT COUNT(*) AS total FROM activity_registrations WHERE activity_id = 8')->fetch_assoc()['total'] === 0, 'Failed operation left a row.');
-$registrations->submit(10, 8);
+$registrations->daftar(10, 8);
 $checks[] = 'Failed insert rolls back and the connection remains usable';
 $conn->query("INSERT INTO activity_registrations (activity_id, user_id, status) VALUES (1, 2, 'accepted')");
-check($activities->findForUser(1, 1)['sisa_kuota'] === 8, 'Pending and accepted participants must both consume a seat.');
-check($activities->findForUser(5, 1) === null, 'Draft details must not be exposed.');
-check($activities->findForUser(1, 1)['mulai'] !== '' && str_ends_with($activities->findForUser(1, 1)['mulai'], '+07:00'), 'Expected explicit Jakarta offset.');
+check((new KatalogKegiatan($conn))->lihatDetail(1, 1)['sisa_kuota'] === 8, 'Pending and accepted participants must both consume a seat.');
+check((new KatalogKegiatan($conn))->lihatDetail(5, 1) === null, 'Draft details must not be exposed.');
+check((new KatalogKegiatan($conn))->lihatDetail(1, 1)['mulai'] !== '' && str_ends_with((new KatalogKegiatan($conn))->lihatDetail(1, 1)['mulai'], '+07:00'), 'Expected explicit Jakarta offset.');
 $checks[] = 'Pending/accepted seat count, draft visibility, and explicit date offset';
-$registrations->submit(1, 12);
-check($activities->findForUser(12, 1)['sisa_kuota'] === 0, 'Last pending application must fill capacity.');
+$registrations->daftar(1, 12);
+check((new KatalogKegiatan($conn))->lihatDetail(12, 1)['sisa_kuota'] === 0, 'Last pending application must fill capacity.');
 $conn->query("UPDATE activity_registrations SET status = 'rejected' WHERE activity_id = 12 AND user_id = 1");
-check($activities->findForUser(12, 1)['sisa_kuota'] === 1, 'Rejected applications must release their reservation.');
-$registrations->submit(2, 12);
+check((new KatalogKegiatan($conn))->lihatDetail(12, 1)['sisa_kuota'] === 1, 'Rejected applications must release their reservation.');
+$registrations->daftar(2, 12);
 $conn->query("UPDATE activity_registrations SET status = 'accepted' WHERE activity_id = 12 AND user_id = 2");
-check($activities->findForUser(12, 2)['sisa_kuota'] === 0, 'Acceptance must not consume a second seat.');
+check((new KatalogKegiatan($conn))->lihatDetail(12, 2)['sisa_kuota'] === 0, 'Acceptance must not consume a second seat.');
 $checks[] = 'Rejected status releases quota; pending-to-accepted status does not consume a second seat';
 echo json_encode($checks, JSON_PRETTY_PRINT);

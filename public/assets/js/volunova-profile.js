@@ -7,7 +7,7 @@ var FIELDS = [
   { k: 'domisili', l: 'Domisili', t: 'text', p: 'Contoh: Bandung', a: 'address-level2' }
 ];
 
-// Aturan sama persis dengan validasi di server (ProfileController)
+// Ikuti aturan validasi profil pada server (PermintaanProfil.php).
 function validate(v) {
   var e = {}, n;
   if (!v.nama_lengkap) e.nama_lengkap = 'Nama lengkap wajib diisi.';
@@ -42,7 +42,7 @@ Volunova.init({
       document.querySelector('.crumb a').href = 'admin.php';
     }
 
-    // bangun kolom form sekali
+    // Siapkan kolom formulir satu kali.
     FIELDS.forEach(function (f) {
       var box = el('div', 'field');
       var lab = el('label', '', f.l); lab.setAttribute('for', 'f_' + f.k);
@@ -197,7 +197,7 @@ Volunova.init({
     });
     window.addEventListener('pagehide', clearPhotoSelection);
 
-    // muat data profil
+    // Muat data profil.
     fetch('profile.php', { credentials: 'same-origin' })
       .then(function (r) { if (r.status === 401) window.location.replace('volunova-login.html'); return r.json(); })
       .then(function (d) {

@@ -8,7 +8,7 @@ body {
   a { color: inherit; text-decoration: none; }
   .wrap { width: min(1080px, 100% - 3rem); margin-inline: auto; }
 
-  /* ---- Hero ---- */
+  /* ---- Bagian pembuka ---- */
   .hero {
     position: relative;
     overflow: hidden;
@@ -57,7 +57,7 @@ body {
   }
   .logo-card svg { width: 62%; height: 62%; }
 
-  /* ---- Section umum ---- */
+  /* ---- Bagian umum ---- */
   section { padding: 4.5rem 0 0; }
   .eyebrow { color: var(--green); font-weight: 800; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 .5rem; }
   h2 { font-size: clamp(1.5rem, 1rem + 2vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 .75rem; }

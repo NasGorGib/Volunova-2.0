@@ -1,5 +1,5 @@
 <?php
-// Every mutation is restricted to the token-owned disposable database for this suite.
+// Setiap perubahan dibatasi pada basis data sementara milik suite ini, dengan kepemilikan yang diperiksa lewat token.
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -63,9 +63,9 @@ if ($mode === 'restore-read') { $conn->query('RENAME TABLE profiles_unavailable 
 if ($mode === 'demote-test-admin') { $conn->query("UPDATE users SET role='volunteer' WHERE id=6"); exit; }
 if ($mode === 'only-admins') { $conn->query("UPDATE users SET role='admin'"); exit; }
 if ($mode === 'sql-mode') {
-    require __DIR__.'/../../app/models/AdminUserDirectory.php';
+    require_once __DIR__ . '/../../app/models/Domain.php';
     $conn->query("SET SESSION sql_mode='NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES'");
-    echo json_encode(array_column((new AdminUserDirectory($conn))->read(['q'=>'%'])['users'],'id')); exit;
+    echo json_encode(array_column((new ManajemenPengguna($conn))->lihatDaftar(['q'=>'%'])['users'],'id')); exit;
 }
 $snapshot=[];
 foreach (['users','profiles','activities','activity_registrations','activity_attendance_changes','participation_awards','activity_management_changes'] as $table) {

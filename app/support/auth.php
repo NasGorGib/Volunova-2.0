@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/Domain.php';
 
-// Read permissions from the database on each request, never from client input.
+// Periksa izin dari basis data pada setiap permintaan. Abaikan izin yang dikirim oleh klien.
 function currentAccount(mysqli $conn): array
 {
     $userId = (int) ($_SESSION['user_id'] ?? 0);
@@ -9,7 +9,7 @@ function currentAccount(mysqli $conn): array
         out(false, 'Silakan login terlebih dahulu.', ['code' => 'AUTH_REQUIRED'], 401);
     }
     try {
-        $account = (new User($conn))->findById($userId);
+        $account = (new Akun($conn))->findById($userId);
     } catch (Throwable $error) {
         error_log('Volunova account: ' . $error->getMessage());
         out(false, 'Data akun tidak dapat dimuat. Silakan coba lagi.', ['code' => 'ACCOUNT_LOAD_FAILED'], 500);
@@ -32,12 +32,12 @@ function currentAccount(mysqli $conn): array
 function requireAccountRole(mysqli $conn, ?string $requiredRole = null): array
 {
     $account = currentAccount($conn);
-    if (!User::isValidRole($account['role'])) {
+    if (!Akun::isValidRole($account['role'])) {
         out(false, 'Pilih peran akun terlebih dahulu.', ['code' => 'ROLE_REQUIRED'], 403);
     }
     if ($requiredRole !== null && $account['role'] !== $requiredRole) {
-        $message = $requiredRole === User::ROLE_ADMIN ? 'Fitur ini hanya tersedia untuk akun Admin.'
-            : ($requiredRole === User::ROLE_ORGANIZER ? 'Fitur ini hanya tersedia untuk akun Organizer.'
+        $message = $requiredRole === Akun::ROLE_ADMIN ? 'Fitur ini hanya tersedia untuk akun Admin.'
+            : ($requiredRole === Akun::ROLE_ORGANIZER ? 'Fitur ini hanya tersedia untuk akun Organizer.'
             : 'Pendaftaran kegiatan hanya tersedia untuk akun Volunteer.');
         out(false, $message, ['code' => 'ROLE_FORBIDDEN'], 403);
     }

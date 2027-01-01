@@ -1,4 +1,4 @@
--- The user removed XP. Preserve certificate IDs, snapshots, status, and attendance audit.
+-- XP dihapus sesuai keputusan pengguna. ID sertifikat, salinan data saat terbit, status, dan audit kehadiran tetap disimpan.
 DROP TABLE IF EXISTS xp_transactions;
 
 SET @drop_award_xp_check = IF(

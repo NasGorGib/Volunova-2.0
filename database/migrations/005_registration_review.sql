@@ -1,4 +1,4 @@
--- Preserve existing registration decisions without inventing a reviewer or date.
+-- Pertahankan keputusan pendaftaran lama. Biarkan peninjau dan tanggal kosong jika tidak tercatat.
 SET @add_registration_review = IF(
     EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'activity_registrations' AND COLUMN_NAME = 'review_version'),
     'SELECT 1',

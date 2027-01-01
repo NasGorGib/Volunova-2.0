@@ -1,5 +1,6 @@
 <?php
-// Only the isolated, token-owned test database may be changed by this fixture.
+require_once __DIR__ . '/../../app/controllers/PermintaanPendaftaranKegiatan.php';
+// Skrip ini hanya boleh mengubah basis data uji terisolasi dengan token kepemilikan yang sesuai.
 if (PHP_SAPI !== 'cli') exit;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = getenv('VOLUNOVA_DB_NAME') ?: '';
@@ -10,10 +11,7 @@ $conn->set_charset('utf8mb4');
 $conn->query("SET time_zone = '+07:00'");
 date_default_timezone_set('Asia/Jakarta');
 if (!hash_equals($guard, $conn->query('SELECT token FROM test_run_guard')->fetch_assoc()['token'])) exit(1);
-require __DIR__ . '/../../app/models/Activity.php';
-require __DIR__ . '/../../app/models/ActivityRegistration.php';
-require __DIR__ . '/../../app/models/RegistrationReview.php';
-require __DIR__ . '/../../app/controllers/RegistrationReviewController.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 require __DIR__ . '/../../app/support/csrf.php';
 $mode = $argv[1] ?? 'inspect';
 if ($mode === 'configure') {
@@ -58,11 +56,11 @@ if ($mode === 'close-reviewed') {
 }
 if ($mode === 'worker') {
     $_SESSION = ['csrf_token' => str_repeat('a', 64)];
-    $result = (new RegistrationReviewController(new RegistrationReview($conn)))->decide((int) $argv[2], json_decode($argv[3], true), $_SESSION['csrf_token']);
+    $result = decide_registration_review($conn, (int) $argv[2], json_decode($argv[3], true), $_SESSION['csrf_token']);
     echo json_encode($result); exit;
 }
 if ($mode === 'submit') {
-    try { echo json_encode(['ok' => true, 'registration' => (new ActivityRegistration($conn))->submit((int) $argv[2], (int) $argv[3])]); }
+    try { echo json_encode(['ok' => true, 'registration' => (new PendaftaranKegiatan($conn))->daftar((int) $argv[2], (int) $argv[3])]); }
     catch (ActivityRegistrationException $error) { echo json_encode(['ok' => false, 'code' => $error->reason]); }
     exit;
 }

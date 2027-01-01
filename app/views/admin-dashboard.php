@@ -12,10 +12,10 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
   <title><?= $pageTitle ?> | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20270101-organizer-ui">
   <link rel="stylesheet" href="assets/css/volunova-organizer.css">
   <link rel="stylesheet" href="assets/css/volunova-publication.css">
-  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+  <script src="assets/js/volunova-app.js?v=20270101-organizer-ui" defer></script>
   <script src="assets/js/volunova-publication.js" defer></script>
   <script src="assets/js/volunova-activity-search.js" defer></script>
 </head>
@@ -33,7 +33,7 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
       <section class="card detail" aria-labelledby="reviewTitle">
         <h2 id="reviewTitle"><?= escapeHtml($activity['judul']) ?></h2>
         <dl class="info">
-        <?php foreach (['Kategori' => $activity['category_label'], 'Status kegiatan' => ActivityStatus::LABELS[$activity['status']], 'Publikasi' => $publicationLabels[$activity['publication_status']], 'Organizer' => $activity['organizer'], 'Tanggal' => $activity['tanggal_label'], 'Waktu' => $activity['waktu_label'], 'Lokasi' => $activity['lokasi'], 'Kuota peserta' => (string) $activity['kuota'], 'Batas pendaftaran' => $activity['batas_pendaftaran_label']] as $label => $value): ?>
+        <?php foreach (['Kategori' => $activity['category_label'], 'Status kegiatan' => Kegiatan::LABELS[$activity['status']], 'Publikasi' => $publicationLabels[$activity['publication_status']], 'Organizer' => $activity['organizer'], 'Tanggal' => $activity['tanggal_label'], 'Waktu' => $activity['waktu_label'], 'Lokasi' => $activity['lokasi'], 'Kuota peserta' => (string) $activity['kuota'], 'Batas pendaftaran' => $activity['batas_pendaftaran_label']] as $label => $value): ?>
           <dt><?= $label ?></dt><dd><?= escapeHtml($value) ?></dd>
         <?php endforeach; ?>
         </dl>
@@ -71,7 +71,7 @@ $publicationLabels = ['draft' => 'Belum diajukan', 'pending' => 'Menunggu Admin'
           <li><article class="card"><h3><?= escapeHtml($item['judul']) ?></h3>
             <p>Organizer: <?= escapeHtml($item['organizer']) ?> · <?= escapeHtml($item['tanggal_label']) ?></p>
             <p>Publikasi: <?= $publicationLabels[$item['publication_status']] ?></p>
-            <p>Status kegiatan: <?= ActivityStatus::LABELS[$item['status']] ?></p>
+            <p>Status kegiatan: <?= Kegiatan::LABELS[$item['status']] ?></p>
             <p><?= escapeHtml($item['ringkas']) ?></p>
             <a class="btn btn-green" href="admin.php?id=<?= $item['id'] ?>" aria-label="Tinjau kegiatan: <?= escapeHtml($item['judul']) ?>">Tinjau kegiatan</a>
           </article></li>

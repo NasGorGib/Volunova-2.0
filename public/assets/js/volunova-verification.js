@@ -1,4 +1,4 @@
-/* Native multipart submission remains available without JavaScript. No upload on selection. */
+/* Formulir multipart tetap berfungsi tanpa JavaScript. Memilih berkas saja tidak langsung mengunggahnya. */
 (function () {
   'use strict';
   var decision = document.querySelector('.ktm-decision');

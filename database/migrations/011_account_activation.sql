@@ -1,4 +1,4 @@
--- Existing accounts remain active. The session generation revokes earlier sessions permanently.
+-- Akun lama tetap aktif. Perubahan generasi sesi mencabut sesi sebelumnya secara permanen.
 SET @activation_missing = NOT EXISTS (
     SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
     AND TABLE_NAME='users' AND COLUMN_NAME='account_status'

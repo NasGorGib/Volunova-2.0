@@ -1,11 +1,10 @@
 <?php
+require_once __DIR__ . '/../app/controllers/PermintaanKegiatan.php';
 require __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../app/support/auth.php';
 require_once __DIR__ . '/../app/support/csrf.php';
 require_once __DIR__ . '/../app/support/view.php';
-require __DIR__ . '/../app/models/Activity.php';
-require __DIR__ . '/../app/controllers/OrganizerActivityController.php';
-
+require_once __DIR__ . '/../app/models/Domain.php';
 $method = $_SERVER['REQUEST_METHOD'];
 if (!in_array($method, ['GET', 'POST'], true)) {
     header('Allow: GET, POST');
@@ -15,14 +14,14 @@ if ($method === 'GET' && !isset($_SESSION['user_id'])) {
     header('Location: volunova-login.html', true, 303);
     exit;
 }
-$account = requireAccountRole($conn, User::ROLE_ORGANIZER);
+$account = requireAccountRole($conn, Akun::ROLE_ORGANIZER);
 $result = null;
 $formValues = [];
 $creationToken = bin2hex(random_bytes(32));
 if ($method === 'POST') {
     $isJson = str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json');
     $data = $isJson ? input() : $_POST;
-    $result = (new OrganizerActivityController(new Activity($conn)))->create(
+    $result = create_organizer_activity($conn,
         (int) $account['id'], $data, $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($data['csrf_token'] ?? null)
     );
     if ($isJson) {

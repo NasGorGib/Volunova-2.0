@@ -1,4 +1,4 @@
-/* Native POST works without JavaScript; AJAX adds inline feedback and safe retries. */
+/* Formulir POST berfungsi tanpa JavaScript. AJAX menambahkan umpan balik langsung dan pengiriman ulang yang aman. */
 (function () {
   'use strict';
   const form = document.getElementById('roleForm');

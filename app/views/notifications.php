@@ -6,8 +6,8 @@
   <title>Notifikasi | VOLUNOVA</title>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/volunova-base.css">
-  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20261225-volunteer-nav">
-  <script src="assets/js/volunova-app.js?v=20261225-volunteer-nav" defer></script>
+  <link rel="stylesheet" href="assets/css/volunova-app.css?v=20270101-organizer-ui">
+  <script src="assets/js/volunova-app.js?v=20270101-organizer-ui" defer></script>
 </head>
 <body class="app-page">
   <?php if ($account['role'] === 'admin') require __DIR__ . '/admin-navigation.php';

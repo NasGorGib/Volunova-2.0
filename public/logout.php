@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
-$_SESSION = [];
-session_destroy();
+require_once __DIR__ . '/../app/models/Domain.php';
+Akun::logout();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Location: volunova-login.html', true, 303);
     exit;

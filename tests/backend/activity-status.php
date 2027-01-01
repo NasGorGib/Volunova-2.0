@@ -8,12 +8,7 @@ $conn = new mysqli(getenv('VOLUNOVA_DB_HOST') ?: '127.0.0.1', getenv('VOLUNOVA_D
 $conn->set_charset('utf8mb4'); $conn->query("SET time_zone='+07:00'");
 date_default_timezone_set('Asia/Jakarta');
 if (!hash_equals($guard, $conn->query('SELECT token FROM test_run_guard')->fetch_assoc()['token'])) exit(1);
-require_once __DIR__ . '/../../app/models/Activity.php';
-require_once __DIR__ . '/../../app/models/ActivityPublication.php';
-require_once __DIR__ . '/../../app/models/ActivityMonitoring.php';
-require_once __DIR__ . '/../../app/models/OrganizerHome.php';
-require_once __DIR__ . '/../../app/models/AdminDashboard.php';
-require_once __DIR__ . '/../../app/models/AdminUserDirectory.php';
+require_once __DIR__ . '/../../app/models/Domain.php';
 $mode = $argv[1] ?? '';
 function statusSnapshot(mysqli $conn): string {
     $rows = [];
@@ -43,10 +38,10 @@ if ($mode === 'configure') {
 }
 if ($mode === 'boundary') {
     $before = statusSnapshot($conn);
-    $monitoring = new ActivityMonitoring($conn); $activity = new Activity($conn);
+    $monitoring = new MonitoringKegiatan($conn); $activity = new Kegiatan($conn);
     foreach (['2031-01-01 11:59:59','2031-01-01 12:00:00','2031-01-01 12:00:01'] as $index => $time) {
         $conn->query("SET timestamp=UNIX_TIMESTAMP('$time')");
-        $list = $monitoring->read([]);
+        $list = $monitoring->pantauKegiatan([]);
         $byId = array_column($list['activities'], null, 'id');
         assert($byId[10]['status'] === 'active'); assert($byId[11]['status'] === 'active');
         assert($byId[12]['status'] === ($index===0 ? 'active' : 'completed'));
@@ -54,21 +49,21 @@ if ($mode === 'boundary') {
         foreach ([14,15,16] as $id) assert($byId[$id]['status'] === 'draft');
         assert($byId[17]['status'] === 'completed'); assert(!isset($byId[18]));
         foreach (['active','completed','draft'] as $status) {
-            $filtered = $monitoring->read(['status'=>$status]);
+            $filtered = $monitoring->pantauKegiatan(['status'=>$status]);
             assert($filtered['total'] === $list['stats'][$status]);
             assert(count(array_filter($filtered['activities'], static fn ($row) => $row['status'] !== $status)) === 0);
         }
-        $public = array_column($activity->allForUser(3), 'id');
+        $public = array_column((new KatalogKegiatan($conn))->cariDanFilter(3), 'id');
         assert(in_array(11, $public, true)); assert(in_array(12, $public, true) === ($index===0));
         assert(in_array(13, $public, true) === ($index===0));
-        assert($activity->findForUser(12,3)['status'] === ($index===0 ? 'active' : 'completed'));
+        assert((new KatalogKegiatan($conn))->lihatDetail(12,3)['status'] === ($index===0 ? 'active' : 'completed'));
         assert($activity->findForOrganizer(12,1)['status'] === ($index===0 ? 'active' : 'completed'));
-        $home = $activity->homePreviewForUser(3); assert(array_column($home['activities'],'id') === ($index===0 ? [13,10] : [10]));
-        $org = (new OrganizerHome($conn))->read(1,'approved');
+        $home = (new KatalogKegiatan($conn))->ringkasanVolunteer(3); assert(array_column($home['activities'],'id') === ($index===0 ? [13,10] : [10]));
+        $org = (new KatalogKegiatan($conn))->ringkasanOrganizer(1,'approved');
         foreach ($org['activities'] as $row) if ($row['id']===12) assert($row['jadwal_label'] === ($index===0 ? 'Sedang berlangsung' : 'Selesai'));
-        $admin = (new AdminDashboard($conn))->read([]);
+        $admin = (new PublikasiKegiatan($conn))->daftarPublikasi([]);
         assert($admin['stats']['active'] === $list['stats']['active']); assert($admin['stats']['completed'] === $list['stats']['completed']);
-        $directory = (new AdminUserDirectory($conn))->read(['id'=>'1']);
+        $directory = (new ManajemenPengguna($conn))->lihatDaftar(['id'=>'1']);
         assert($directory['summary']['activities']['completed'] === ($index===0 ? 1 : 3));
         assert(statusSnapshot($conn) === $before);
     }
@@ -77,7 +72,7 @@ if ($mode === 'boundary') {
         'Public list/home exclude ended events while history detail remains accessible; all fourteen tables remain unchanged']]); exit;
 }
 if ($mode === 'http') {
-    // Real-time fixtures for cross-page browser checks; original timestamps are not used outside this test DB.
+    // Siapkan data dengan waktu aktual untuk uji peramban lintas halaman. Waktu asli hanya dipakai di basis data uji ini.
     $conn->query("UPDATE activities SET mulai_at=DATE_SUB(NOW(),INTERVAL 1 DAY),selesai_at=DATE_SUB(NOW(),INTERVAL 1 HOUR) WHERE id>=10");
     $conn->query("UPDATE activities SET mulai_at=DATE_ADD(NOW(),INTERVAL 1 DAY),selesai_at=DATE_ADD(NOW(),INTERVAL 2 DAY) WHERE id IN(10,17)");
     $conn->query("UPDATE activities SET selesai_at=DATE_ADD(NOW(),INTERVAL 1 HOUR) WHERE id=11");

@@ -32,11 +32,24 @@
       var content = el('div', 'home-card-content'); content.appendChild(el('p', '', activity.ringkas));
       var metadata = el('dl', 'home-card-meta');
       [['Lokasi', activity.lokasi], ['Tanggal', activity.tanggal_label], ['Waktu', activity.waktu_label],
-        ['Menunggu verifikasi', String(activity.pengajuan_menunggu)], ['Peserta diterima', activity.peserta_diterima + ' dari ' + activity.kuota]].forEach(function (field) {
+        ['Menunggu verifikasi', String(activity.pengajuan_menunggu)]].forEach(function (field) {
         var row = el('div'); row.appendChild(el('dt', '', field[0])); row.appendChild(el('dd', '', field[1])); metadata.appendChild(row);
       });
       content.appendChild(metadata); article.appendChild(content);
-      var footer = el('footer'), link = el('a', 'btn btn-outline', 'Detail');
+      var footer = el('footer'), capacity = el('div', 'home-capacity');
+      var accepted = activity.peserta_diterima, quota = activity.kuota;
+      var counts = el('div', 'home-capacity-text');
+      counts.appendChild(el('strong', '', 'Peserta diterima: ' + accepted + ' dari ' + quota));
+      var meter = el('meter');
+      meter.max = Math.max(quota, 1);
+      meter.value = Math.min(accepted, quota);
+      meter.setAttribute('aria-label', 'Peserta diterima dari kuota: ' + activity.judul);
+      meter.textContent = accepted + ' dari ' + quota;
+      counts.appendChild(el('span', '', Math.round(meter.value / meter.max * 100) + '%'));
+      capacity.appendChild(counts);
+      capacity.appendChild(meter);
+      footer.appendChild(capacity);
+      var link = el('a', 'btn btn-outline', 'Detail');
       link.href = 'kegiatan-saya.php?id=' + encodeURIComponent(activity.id); link.setAttribute('aria-label', 'Detail: ' + activity.judul);
       footer.appendChild(link); article.appendChild(footer); item.appendChild(article); return item;
     }

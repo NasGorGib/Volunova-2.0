@@ -1,11 +1,10 @@
 <?php
+require_once __DIR__ . '/../app/controllers/PermintaanPendaftaranKegiatan.php';
 require __DIR__ . '/../config/bootstrap.php';
 require __DIR__ . '/../app/support/auth.php';
 require __DIR__ . '/../app/support/csrf.php';
 require __DIR__ . '/../app/support/view.php';
-require __DIR__ . '/../app/models/Activity.php';
-require __DIR__ . '/../app/models/RegistrationReview.php';
-require __DIR__ . '/../app/controllers/RegistrationReviewController.php';
+require_once __DIR__ . '/../app/models/Domain.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET');
     out(false, 'Metode permintaan tidak didukung.', ['code' => 'METHOD_NOT_ALLOWED'], 405);
@@ -15,8 +14,8 @@ if (!$isJson && !isset($_SESSION['user_id'])) {
     header('Location: volunova-login.html', true, 303);
     exit;
 }
-$account = requireAccountRole($conn, User::ROLE_ORGANIZER);
-$result = (new RegistrationReviewController(new RegistrationReview($conn)))->read((int) $account['id'], $_GET);
+$account = requireAccountRole($conn, Akun::ROLE_ORGANIZER);
+$result = read_registration_review($conn, (int) $account['id'], $_GET);
 $status = $result['status'];
 unset($result['status']);
 if ($isJson) out($result['ok'], $result['message'], $result, $status);
